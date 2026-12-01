@@ -18,7 +18,9 @@ Pick a legend (Jordan, Magic, Bird, Dirk, Hakeem, Shaq, Duncan, Kobe, LeBron, Cu
 
 ## How I know it's right
 
-**Identity test.** If the features capture how someone plays, a player's closest season in history should usually be another season of his own. Across 7,769 seasons since 1980 (1,500+ minutes), the category model finds the same player **47.6%** of the time. A raw points, rebounds and assists model finds him **4.8%** of the time.
+**Era bias.** How often is a player's closest match (any other player) someone from within three seasons of him? By chance it's 14.4%. With the same stats and no era adjustment it's 30.1%: the model is matching eras, not players. With era adjustment it's 20.6%, which cuts that bias by about 60%.
+
+**Style (identity test).** If the features capture how someone plays, a player's closest season in history should usually be another season of his own. Across 7,769 seasons since 1980 (1,500+ minutes): 47.6% for this model, 4.8% for raw points, rebounds and assists. Giving each category one vote costs a little here (50.0% when every stat votes on its own); that's a deliberate trade so scoring can't outvote body and defense. Note this test can't validate era adjustment by itself: unadjusted stats score higher on it (60.8%) precisely because era is a shared cue, which is what the era-bias test catches.
 
 ## Limits
 

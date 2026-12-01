@@ -17,6 +17,11 @@
   ],
   "identity_naive": 4.8,
   "identity_model": 47.6,
+  "identity_allstats": 50.0,
+  "leak_chance": 14.4,
+  "leak_raw": 30.1,
+  "leak_adj": 20.6,
+  "leak_cut": 60,
   "identity_n": 7769
  },
  "legends": [

@@ -251,11 +251,35 @@ def naive_identity(min_mp=1500):
 
 naive = naive_identity()
 model = identity_test(ZT[BASE], np.ones(len(cat_names)))
-print(f"identity test  naive 3-stat: {naive[0]:.1%}  category model: {model[0]:.1%}  (n={model[1]})")
+allstats = identity_test(ZT[BASE], None)          # same era-adjusted stats, every stat its own vote
+print(f"identity test  naive 3-stat: {naive[0]:.1%}  every-stat: {allstats[0]:.1%}  category model: {model[0]:.1%}  (n={model[1]})")
+
+# Era-bias test: how often is a player's closest match (any other player) from within 3 seasons of him?
+# By chance it's the share of the population in that window. A cross-era model should sit near chance.
+X = df[FEATS].values
+pooled = np.nan_to_num(((X - X.mean(0)) / X.std(0)).clip(-4, 4))   # same stats, no era adjustment
+def era_leak(Z, use_cats, min_mp=1500, win=3, n=2500):
+    m = ((df.mp >= min_mp) & (df.season >= 1980)).values
+    sub = df[m].reset_index(drop=True); Zs = Z[m]
+    pid = sub.player_id.values; ssn = sub.season.values
+    r = np.random.default_rng(1); near = chance = 0
+    idx = r.choice(len(sub), n, replace=False)
+    for i in idx:
+        d = cat_dist(Zs, Zs[i][None, :], np.ones(len(cat_names))) if use_cats else np.sqrt(((Zs - Zs[i]) ** 2).mean(1))
+        d[pid == pid[i]] = np.inf
+        near += abs(ssn[int(np.argmin(d))] - ssn[i]) <= win
+        chance += np.mean(np.abs(ssn[pid != pid[i]] - ssn[i]) <= win)
+    return near / n, chance / n
+leak_raw, leak_chance = era_leak(pooled, False)
+leak_adj, _ = era_leak(ZT[BASE], True)
+print(f"era bias  chance {leak_chance:.1%}  no adjustment {leak_raw:.1%}  era-adjusted model {leak_adj:.1%}")
 
 meta = {"current_season": "2025-26", "n_current": int(len(cur)), "n_seasons": int(len(df)),
         "first_season": "1973-74", "variants": N_VARIANTS, "categories": cat_names,
         "identity_naive": round(naive[0] * 100, 1), "identity_model": round(model[0] * 100, 1),
+        "identity_allstats": round(allstats[0] * 100, 1),
+        "leak_chance": round(leak_chance * 100, 1), "leak_raw": round(leak_raw * 100, 1), "leak_adj": round(leak_adj * 100, 1),
+        "leak_cut": round(100 * (leak_raw - leak_adj) / (leak_raw - leak_chance)),
         "identity_n": model[1]}
 json.dump({"meta": meta, "legends": results}, open(os.path.join(OUT, "twins.json"), "w"), indent=1)
 print(json.dumps(meta, indent=1))
