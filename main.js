@@ -12,66 +12,86 @@ var PROJECTS = [
     meta:"Google Apps Script · Google Sheets · REST API · Claude · November 2026",
     syn:"When facilities change owners, the CRM keeps the old parent company, so reps pitch the wrong decision-maker. This app reads an operator’s website, matches every location to the CRM and proposes each fix with evidence. Nothing is written until a person approves it.",
     metrics:[["35/35","locations verified in the CRM"],["38","changes proposed"],["37 · 1","approved · rejected"],["0","records deleted"]],
-    what:"It reads every location from an operator’s website and compares it with the CRM. Each difference becomes a review card: ownership changes, wrong parent companies, duplicates, name or address fixes, new facilities and contact updates. Approved changes push straight to the CRM, or export as a Salesforce Data Loader file.",
-    how:"Addresses are normalized first (NW = Northwest), then matched on evidence from strongest to weakest: street and ZIP, house number and ZIP, a near-identical name in the same city, then phone. Before every write it re-checks the live record. Every change is logged and can be undone, and a re-run never proposes a decided item twice.",
-    right:"After pushing, I audited the CRM directly instead of trusting the tool’s summary. All 35 locations had exactly one active account with the right name, care type and administrator, billing-hold accounts were unchanged field for field, and nothing outside the plan was touched.",
-    decisions:"Billing comes first: an account with revenue and an open balance is never moved; a new account is created and linked instead. A PO Box billing address that differed from the website wasn’t treated as an error, so the tool suggests rejecting that change. Duplicates are retired and point to the record that was kept, never deleted.",
-    code:true },
+    sections:[
+      ["Context","Healthcare facilities change hands often. When an operator buys a building, the CRM still shows the old parent company, so reps call the wrong decision-maker and one facility can end up as two accounts. Fixing it by hand means opening the operator’s website, finding every location and checking each one against the CRM, one record at a time."],
+      ["My role","I scoped it, designed the matching rules and the review flow, and built it with Claude writing the Apps Script code, which I tested against the CRM. I also wrote the rules for what the tool may and may not change."],
+      ["How it works","It reads every location from the operator’s website and compares it with the CRM. Addresses are normalized first (NW = Northwest), then matched on evidence from strongest to weakest: street and ZIP, house number and ZIP, a near-identical name in the same city, then phone. Each difference becomes a review card: an ownership change, a wrong parent company, a duplicate, a name or address fix, a new facility or a contact update. Approved changes push straight to the CRM, or export as a Salesforce Data Loader file."],
+      ["The guardrails","Nothing is written until a person approves that specific change, and the tool re-checks the live record right before every write. An account with revenue or an open balance is never moved: a new account is created and linked instead. Duplicates are retired and point to the record that was kept, never deleted. Every change is logged and can be undone, and a re-run never proposes a decided item twice."],
+      ["The part I’d want to be asked about in an interview","Scraping a website is the easy part. The real work is deciding when two records are the same place, and when a difference is actually an error. I’d walk through the matching ladder and why each step needs stronger evidence, and through cases like a PO Box billing address that differs from the website but isn’t wrong, which the tool recommends leaving alone."],
+      ["Findings","After pushing, I audited the CRM directly instead of trusting the tool’s own summary. All 35 locations had exactly one active account with the right name, care type and administrator, accounts on billing hold were unchanged field for field, and nothing outside the plan was touched. Of 38 proposed changes, 37 were approved and 1 was rejected."]
+    ] },
 
-  { id:"scoring-routing", no:"02", kicker:"In development · GTM engineering", dev:true,
+  { id:"hot-accounts", no:"02", kicker:"In development · GTM engineering", dev:true,
     title:"Getting hot accounts to the right rep while they’re still hot",
-    meta:"Clay · n8n · Salesforce · Slack · Claude · In progress",
-    syn:"High-intent accounts get lost in the noise. By the time someone notices the spike, the moment has passed or the account went to the wrong rep. This scores accounts on fit and intent, routes the hot ones, and drafts the first touch.",
-    metrics:[["2","scores: fit and intent"],["Rules","based routing, logged"],["AI","drafted first touch"],["Slack","alert to the rep"]],
-    what:"It watches for engagement signals, scores each account, and sends the ones above the threshold to the right rep or SDR sequence, with a Slack note explaining why now, who engaged, and a sample first email.",
-    how:"A fit score compares industry, size and tech stack with the ideal customer profile. An intent score adds up triggers like pricing-page visits, content downloads, new hires and funding news. Routing rules assign by territory and account owner, and every decision is logged with its reason.",
-    right:"It’s built on the AI agents I already use to flag when an account is heating up. Success will be measured by how many routed accounts book a meeting, how often reps use the drafted email, and the time from signal to first touch.",
-    decisions:"Keep a person in the loop: the agent drafts and the rep decides and sends. Log the reason behind every routing decision, so a rep or manager can always see why an account landed where it did." },
+    meta:"Claude · Clay · n8n · Salesforce · Slack · In progress",
+    syn:"High-intent accounts get lost in the noise. By the time someone notices the spike, the moment has passed or the account went to the wrong rep. This watches engagement, flags the accounts heating up, routes them, and drafts the first touch.",
+    metrics:[["2","scores: fit and intent"],["Rules","based routing, every call logged"],["AI","drafted first touch"],["Slack","alert to the rep"]],
+    sections:[
+      ["Context","Most of the signals that an account is ready to talk already exist: site visits, email clicks, content downloads, new hires, funding news. They sit in different tools, and nobody looks at all of them every day. The result is that sales follows up late, or the wrong rep follows up."],
+      ["My role","I’m designing and building it, starting from the AI agents I already use to see changes in account engagement and spot when an account is heating up."],
+      ["How it works","A fit score compares an account with the ideal customer profile: industry, size and tech stack. An intent score adds up recent triggers. Accounts over the threshold are routed by territory and account owner, and the rep gets a Slack note explaining why now, who engaged, and a sample first email."],
+      ["The guardrails","The agent drafts and the rep decides and sends: nothing goes to a prospect automatically. Every routing decision is logged with its reason, so a rep or manager can always see why an account landed where it did."],
+      ["The part I’d want to be asked about in an interview","Where to set the threshold. Too low and reps ignore the alerts; too high and the tool misses the accounts that matter. I’d want to talk about how I’d tune it on real outcomes: meetings booked from routed accounts, how often reps use the drafted email, and time from signal to first touch."],
+      ["Status","In development. Success will be measured by meetings booked from routed accounts, how often reps use the drafted email, and the time from signal to first touch."]
+    ] },
 
-  { id:"sports-model", no:"03", kicker:"Live · Data pipeline · Built with AI",
+  { id:"sequence-builder", no:"03", kicker:"Shipped · AI agent · Demand gen",
+    title:"Writing full email sequences from a short brief",
+    meta:"Claude Skills & Projects · MCP · Content library · 2026",
+    syn:"Every nurture meant drafting several emails from a blank page and hunting the content library for the right asset. This agent takes a goal, an audience and the content to use, and returns the full sequence, copy and order included, for a person to review.",
+    metrics:[["1","brief in, full sequence out"],["6","AI agent workflows I built, this one included"],["~50%","more team output across the agents"],["0","emails sent without a person’s review"]],
+    sections:[
+      ["Context","A lean demand gen team at a B2B fintech ran nurtures split by vertical, re-engagement plays and trigger-based emails. Each one meant writing several emails from scratch and searching a content library for the right piece to link. Copy was the bottleneck between a campaign idea and a campaign in market."],
+      ["My role","I designed and built it on Claude. I wrote its instructions, chose the options it asks for, wrote the SOP the team follows, and tested and refined the prompts until the drafts were ready to edit rather than rewrite. It was one of six AI agent workflows I built for the team."],
+      ["How it works","You pick the goal, the audience and the content to feature. The agent drafts the whole sequence: every email’s copy and the order they go out in. When no piece of content fits, a companion skill searches the content library and suggests the most relevant asset to use."],
+      ["The guardrails","It drafts; it never sends. Every sequence is reviewed and edited by a person before it goes into the email platform. It’s told to link only content that exists in the library, and the brief keeps the inputs the same every time, so two people asking for the same thing get comparable drafts."],
+      ["The part I’d want to be asked about in an interview","Getting a model to write an email is easy. Getting a sequence that fits the audience and links the right asset took structured inputs instead of an open prompt. I’d want to talk about what I made the user choose up front, and why the content finder is a separate skill instead of part of the writer."],
+      ["Findings","Across the six agents, the team’s output rose about 50%. On this one, the change was where the work starts: a sequence now begins as a complete draft that a person edits, not a blank page."]
+    ] }
+];
+
+var FUN = [
+  { id:"exec-podcast", no:"01", kicker:"Freelance build · Automation · AI audio",
+    title:"Turning a CEO’s daily agenda into a morning audio briefing",
+    meta:"Claude · ElevenLabs · Make.com · Outlook · OneDrive · 2026",
+    syn:"A busy CEO gets a dense agenda email every day but rarely has time to read it closely before the day starts. This turns it into a short audio briefing, delivered every morning with no one producing it by hand.",
+    metrics:[["Daily","delivery"],["0","manual steps"],["5","episode series planned"],["1","episode live as a pilot"]],
+    sections:[
+      ["What it does","Every morning it reads the CEO’s agenda email and turns it into a short spoken briefing: what’s on the calendar, who’s in each meeting and what to prepare. The audio lands in his inbox before the day starts."],
+      ["How it works","Claude writes the script from the agenda, ElevenLabs voices it, and a Make.com scenario saves the MP3 and an episode log to OneDrive, then emails the CEO with the audio attached when it fits and a OneDrive link every time."],
+      ["What I learned","Agreeing acceptance criteria in writing before building gave the pilot a clear definition of done, so the scope couldn’t drift once the client heard the first episode."],
+      ["Decisions I made along the way","Demo one episode (calendar and time) before building the rest. Four more are planned: meetings to revenue, executive intelligence, company pulse and a growth radar."]
+    ] },
+
+  { id:"sports-model", no:"02", kicker:"Live · Data pipeline · Built with AI",
     title:"Finding out which sports analysts’ picks actually hit",
-    meta:"Claude · Google Sheets · Show transcripts · Web search · 2026",
+    meta:"Claude · Google Sheets · YouTube transcripts · 2026",
     syn:"Analysts make dozens of picks a day across hours of video, with no easy way to know whose picks hit or whether “high confidence” means anything. This turns the shows into a scored, graded dataset.",
-    metrics:[["2","leagues tracked: NBA and NFL"],["Daily","automatic grading"],["Per analyst","hit rate tracked"],["Points","based confidence score"]],
-    what:"It pulls the transcripts of daily analyst shows, logs every pick and lean with its reasoning and source, scores confidence, and grades every pick against final results each morning.",
-    how:"Confidence is scored in points, with extra points when an analyst backs a pick with data or when several analysts agree. Hit rate is tracked by analyst and color-coded at a glance. NFL uses a simpler score based on matchup, injuries and game script.",
-    right:"Every pick is graded against the final result automatically, so the hit rates come from the record, not memory. Next is calibration: checking whether picks rated 70% confident actually hit about 70% of the time. It’s the same test you’d run on a lead score.",
-    decisions:"Log everything, including leans, and tag it, so nothing gets cherry-picked after the fact. Keep the reasoning for every pick, so a hit or a miss can be traced back to why it was made." },
+    metrics:[["528","NBA picks graded"],["22","analysts tracked"],["56%","overall hit rate"],["0.01","correlation, confidence vs. hit"]],
+    sections:[
+      ["What it does","It pulls the transcripts of daily NBA and NFL analyst shows, logs every pick and lean with its reasoning and source, scores my confidence in it, and grades every pick against final results each morning."],
+      ["How it works","Confidence is scored in points, with extra points when an analyst backs a pick with data or when several analysts agree. Hit rate is tracked by analyst and color-coded at a glance: green over 60%, orange 50 to 60%, red under 50%. NFL uses a simpler score based on matchup, injuries and game script."],
+      ["What I found","After 528 graded NBA picks the overall hit rate is 56%, and analysts range from about a third of picks hitting to nearly 80%, on small samples. The bigger finding: my confidence score has almost no relationship with whether a pick hits (a correlation of 0.01), and firm bets hit no more often than casual leans (57% vs. 56%). The score isn’t calibrated yet, and that’s exactly what the tracker was built to find out. It’s the same test you’d run on a lead score before trusting it."],
+      ["Decisions I made along the way","Log everything, including leans, and tag it, so nothing gets cherry-picked after the fact. Keep the reasoning behind every pick, so a hit or a miss can be traced back to why it was made."]
+    ] },
 
-  { id:"job-agent", no:"04", kicker:"Live · AI workflow",
+  { id:"job-agent", no:"03", kicker:"Live · AI workflow",
     title:"Running my own job search like a sales pipeline",
     meta:"Claude · Google Sheets · Google Docs · Gmail · 2026",
     syn:"Tailoring a resume for every role, tracking dozens of applications and remembering who replied is a full-time job of its own. This agent handles the repeatable parts and keeps every application’s status current.",
-    metrics:[["5","resume tracks"],["1","approved source of truth"],["Auto","status updates from email"],["Daily","pipeline view"]],
-    what:"It tailors a resume to each posting from a library of approved facts, logs the application in a tracker, and updates the status automatically when replies arrive.",
-    how:"A fact library of confirmed accomplishments feeds every resume. A Google Sheets tracker holds links, stage and days since applied, and inbox scanning moves each application forward when a recruiter replies.",
-    right:"Every claim on every resume traces back to an approved fact, and anything I correct is logged so it never comes back.",
-    decisions:"One source of truth: if a fact isn’t approved in the library, it doesn’t go on a resume. Track applications like deals, with stages, aging and next steps." },
-
-  { id:"exec-podcast", no:"05", kicker:"Client project · Automation · AI audio",
-    title:"Turning a CEO’s daily agenda into a morning audio briefing",
-    meta:"Make.com · ElevenLabs · Outlook · OneDrive · Claude · 2026",
-    syn:"A busy CEO gets a dense agenda email every day but rarely has time to read it closely before the day starts. This turns it into a short audio briefing, delivered every morning with no one producing it by hand.",
-    metrics:[["Daily","delivery"],["0","manual steps"],["5","episode series planned"],["1","episode live as a pilot"]],
-    what:"It reads the daily agenda email and writes a short briefing: what’s on the calendar, who’s in each meeting and what to prepare. Then it voices it and emails it to the CEO.",
-    how:"Claude writes the script, ElevenLabs voices it, and a Make.com scenario saves the MP3 and an episode log to OneDrive and sends the email every morning.",
-    right:"Acceptance criteria were agreed in writing before building, so success had a clear definition from day one.",
-    decisions:"Demo one episode (calendar and time) before building the rest. Four more are planned: meetings to revenue, executive intelligence, company pulse and a growth radar." },
-
-  { id:"agent-suite", no:"06", kicker:"Shipped · AI agents · Demand gen",
-    title:"Taking the busywork off a lean demand gen team with six AI agents",
-    meta:"Claude Skills & Projects · MCP · HubSpot · Salesforce · Clay · 2026",
-    syn:"A lean demand gen team at a B2B fintech was spending most of its week on copy, campaign setup, reporting and CRM cleanup instead of strategy. Six AI workflows took on the repeatable work.",
-    metrics:[["6","AI workflows shipped"],["~50%","more team output"],["SFDC","numbers cross-checked"],["SOP","written for every agent"]],
-    what:"An email copy and sequencing agent, a content finder for the content library, campaign builds, performance analysis, and Salesforce data-hygiene audits.",
-    how:"Each workflow runs on Claude Skills and Projects connected to the team’s tools. You pick the goal, audience and content, and the agent drafts; a person reviews before anything ships.",
-    right:"The performance-analysis agent’s numbers (leads, conversion, pipeline) are cross-checked against Salesforce before anyone uses them.",
-    decisions:"Every agent has a written brief and a human check, so speed never comes at the cost of accuracy." }
+    metrics:[["116","applications tracked"],["31%","got a reply"],["4","base resumes"],["100+","approved facts in the library"]],
+    sections:[
+      ["What it does","It tailors a resume to each posting from a library of approved facts, logs the application in a tracker, and updates the status automatically when replies arrive."],
+      ["How it works","A fact library of confirmed accomplishments feeds every resume, and the agent pulls the points most relevant to each posting. A Google Sheets tracker holds the job link, stage and days since applied, and inbox scanning moves each application forward when a recruiter replies."],
+      ["What I found","31% of applications have gotten a reply so far. The fact library turned out to matter as much as the writing: it records which figures must never be used, not just which ones can, so a wrong number never sneaks back onto a resume."],
+      ["Decisions I made along the way","One source of truth: if a fact isn’t approved in the library, it doesn’t go on a resume. Track applications like deals, with stages, aging and next steps."]
+    ] }
 ];
 
 function projectHTML(p){
   var met=p.metrics.map(function(m){return '<div><b>'+m[0]+'</b><span>'+m[1]+'</span></div>';}).join('');
-  var code=(p.code && hasGithub)?'<a class="btn lime sm" href="'+GITHUB_URL+'" target="_blank" rel="noopener">View the code <span class="ar">↗</span></a>':'';
+  var secs=p.sections.map(function(x){return '<div class="pj-sec"><h5>'+x[0]+'</h5><p>'+x[1]+'</p></div>';}).join('');
+  var acts=(p.links||[]).map(function(l){return '<a class="btn lime sm" href="'+l[1]+'" target="_blank" rel="noopener">'+l[0]+' <span class="ar">↗</span></a>';}).join('');
   return '<article class="pj rv" id="'+p.id+'">'+
     '<button class="pj-head" type="button" aria-expanded="false" aria-controls="'+p.id+'-body">'+
       '<span class="pj-no">'+p.no+'</span>'+
@@ -82,12 +102,8 @@ function projectHTML(p){
       '<span class="pj-tog" aria-hidden="true">+</span>'+
     '</button>'+
     '<div class="pj-met">'+met+'</div>'+
-    '<div class="pj-body" id="'+p.id+'-body"><div class="pj-clip"><div class="pj-in">'+
-      '<div class="pj-sec"><h5>What it does</h5><p>'+p.what+'</p></div>'+
-      '<div class="pj-sec"><h5>How it works</h5><p>'+p.how+'</p></div>'+
-      '<div class="pj-sec"><h5>How I know it’s right</h5><p>'+p.right+'</p></div>'+
-      '<div class="pj-sec"><h5>Decisions I made along the way</h5><p>'+p.decisions+'</p></div>'+
-      (code?'<div class="pj-acts">'+code+'</div>':'')+
+    '<div class="pj-body" id="'+p.id+'-body"><div class="pj-clip"><div class="pj-in">'+secs+
+      (acts?'<div class="pj-acts">'+acts+'</div>':'')+
     '</div></div></div>'+
   '</article>';
 }
@@ -101,20 +117,40 @@ function projectHTML(p){
   if(burger) burger.addEventListener('click',function(){ links.classList.toggle('open'); });
   document.querySelectorAll('[data-gh]').forEach(function(a){ a.href=GITHUB_URL; });
 
-  // project list (home + projects page)
-  var plist=document.getElementById('plist');
-  if(plist){
-    plist.innerHTML=PROJECTS.map(projectHTML).join('');
-    plist.querySelectorAll('.pj').forEach(function(pj){
+  // project lists (home + projects page)
+  function renderList(el,arr){
+    if(!el) return;
+    el.innerHTML=arr.map(projectHTML).join('');
+    el.querySelectorAll('.pj').forEach(function(pj){
       var h=pj.querySelector('.pj-head');
       h.addEventListener('click',function(){ var o=pj.classList.toggle('open'); h.setAttribute('aria-expanded',o); });
     });
-    if(location.hash){ var t=document.getElementById(location.hash.slice(1)); if(t&&t.classList.contains('pj')){ t.classList.add('open'); t.querySelector('.pj-head').setAttribute('aria-expanded','true'); setTimeout(function(){t.scrollIntoView({block:'start'});},60);} }
+  }
+  renderList(document.getElementById('plist'),PROJECTS);
+  renderList(document.getElementById('funlist'),FUN);
+  if(location.hash){ var t=document.getElementById(location.hash.slice(1)); if(t&&t.classList.contains('pj')){ t.classList.add('open'); t.querySelector('.pj-head').setAttribute('aria-expanded','true'); setTimeout(function(){t.scrollIntoView({block:'start'});},60);} }
+
+  // pack opening: tap the sealed pack, it tears open and the card rises out
+  var reduceM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var sc=document.getElementById('showcase'), pack=document.getElementById('pack');
+  if(sc&&pack){
+    var opened=false; try{ opened=sessionStorage.getItem('packOpened')==='1'; }catch(e){}
+    function done(){ sc.classList.remove('sealed','opening'); sc.classList.add('revealed'); pack.hidden=true; }
+    if(opened){ done(); }
+    pack.addEventListener('click',function(){
+      if(!sc.classList.contains('sealed')) return;
+      try{ sessionStorage.setItem('packOpened','1'); }catch(e){}
+      if(reduceM){ done(); return; }
+      sc.classList.add('opening');
+      setTimeout(function(){ sc.classList.add('torn'); sc.classList.remove('sealed'); },560);
+      setTimeout(function(){ done(); var pl=document.getElementById('player'); if(pl) pl.focus({preventScroll:true}); },1700);
+    });
   }
 
   // player card flip
   var pc=document.getElementById('player');
-  function flip(){ pc.classList.toggle('flipped'); }
+  var fl=document.querySelector('#flipbtn .fl');
+  function flip(){ var f=pc.classList.toggle('flipped'); if(fl) fl.textContent=f?'Flip back to front':'Flip card to see career'; }
   if(pc){ pc.addEventListener('click',flip); pc.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();flip();} }); }
   var fb=document.getElementById('flipbtn'); if(fb) fb.addEventListener('click',function(e){ e.preventDefault(); flip(); });
 
