@@ -140,7 +140,14 @@ function projectHTML(p){
   var reduceM=matchMedia('(prefers-reduced-motion: reduce)').matches;
   var sc=document.getElementById('showcase'), pack=document.getElementById('pack');
   if(sc&&pack){
-    var opened=false; try{ opened=sessionStorage.getItem('packOpened')==='1'; }catch(e){}
+    var opened=false;
+    // Skip the pack only when coming back to Home from another page on this site in the same visit.
+    // A refresh or a fresh visit always shows the sealed pack.
+    try{
+      var nav=(performance.getEntriesByType&&performance.getEntriesByType('navigation')[0]||{}).type;
+      var internal=document.referrer && document.referrer.indexOf(location.origin)===0 && !/\/(index\.html)?$/.test(new URL(document.referrer).pathname);
+      opened = sessionStorage.getItem('packOpened')==='1' && nav!=='reload' && internal;
+    }catch(e){}
     function done(){ sc.classList.remove('sealed','opening'); sc.classList.add('revealed'); pack.hidden=true; }
     if(opened){ done(); }
     pack.addEventListener('click',function(){
