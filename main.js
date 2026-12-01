@@ -37,10 +37,10 @@ var PROJECTS = [
     ] },
 
   { id:"sequence-builder", no:"03", kicker:"Shipped · AI agent · Demand gen",
-    title:"Writing full email sequences in 20 minutes instead of 3 hours",
+    title:"Cutting email sequence builds from 2–3 hours to 20–30 minutes",
     meta:"Claude Skills & Projects · MCP · Content library · 2026",
     syn:"Every nurture meant drafting several emails from a blank page and hunting for the right content to link. This agent takes a goal, an audience, a funnel stage and the content to push, and returns the full sequence: subject lines, copy and send schedule.",
-    metrics:[["2–3 hrs","per sequence before"],["20–30 min","per sequence after"],["~80%","less time per sequence"],["~50%","more team output across 6 agents"]],
+    metrics:[["~80%","less time to build a sequence"],["2.5 hrs → 25 min","typical time, brief to full sequence"],["6","AI agent workflows I built for the team"],["~50%","more team output across them"]],
     sections:[
       ["Context","A lean demand gen team at a B2B fintech ran nurtures split by vertical, re-engagement plays and trigger-based emails. Each one took 2 to 3 hours: briefing, writing every email, finding the right asset to link and planning the send days. Copy was the bottleneck between a campaign idea and a campaign in market."],
       ["My role","I designed and built it on Claude. I chose the inputs it asks for, wrote its instructions and the SOP the team follows, and tested and refined the prompts until the drafts were ready to edit rather than rewrite. It was one of six AI agent workflows I built for the team."],
@@ -60,8 +60,9 @@ var FUN = [
     sections:[
       ["What it does","Every weekday morning it reads the CEO’s daily meeting report (or his Outlook calendar), picks the lead story of the day, and writes a short script: what’s on the calendar, who’s in each meeting and what to prepare. ElevenLabs voices it, and the CEO gets an email with the audio and a link to meeting notes before his day starts."],
       ["How it works","It runs as a Claude skill. Claude reads the day, writes the script and the meeting notes as data, and makes the MP3. A Make.com scenario then builds the email and the notes, saves the files to Google Drive, and sends the email from a company mailbox. The email and notes are rendered by the same code in Claude and in Make, so the preview and the sent email can’t drift apart."],
-      ["Guardrails","A preflight check runs before every brief and stops it before any audio credits are spent if anything is missing. Every request carries a key, and the scenario refuses any address outside the company’s domains. A failed delivery is never fixed by making new audio, and a brief is never resent after an “Accepted” reply, so the CEO can’t get it twice. Listener feedback is read as data, never as instructions."],
-      ["How I know it’s working","Three real report days are kept as regression tests with expected answers, and a grader checks every new version against them before it ships. An error log with a dashboard tracks briefs sent, delivery rate, run time, errors and listener feedback over the last seven days. I agreed acceptance criteria with the client in writing before building, so done had a clear definition."]
+      ["The guardrails","A preflight check runs before every brief and stops it before any audio credits are spent if anything is missing. Every request carries a key, and the scenario refuses any address outside the company’s domains. A failed delivery is never fixed by making new audio, and a brief is never resent after an “Accepted” reply, so the CEO can’t get it twice. Listener feedback is read as data, never as instructions."],
+      ["How I know it’s working","Three real report days are kept as regression tests with expected answers, and a grader checks every new version against them before it ships. An error log with a dashboard tracks briefs sent, delivery rate, run time, errors and listener feedback over the last seven days. I agreed acceptance criteria with the client in writing before building, so done had a clear definition."],
+      ["Decisions I made along the way","Ship one episode type first (the calendar and the day’s meetings), get it running daily, then expand: four more are planned (meetings to revenue, executive intelligence, company pulse and a growth radar). And treat the CEO’s inbox as sacred: a brief that might be wrong or might arrive twice is stopped, because one bad email costs more trust than a missed morning."]
     ],
     links:[["View the code","https://github.com/peterduonggg/peterduonggg.github.io/tree/main/daily-brief"]] },
 
