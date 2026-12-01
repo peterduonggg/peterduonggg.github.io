@@ -502,3 +502,30 @@ footer a:hover{color:var(--lime)}
 /* v5: Inter Tight + violet */
 .hero h1,.h-sec,.page-hero h1,.tw-hero h1{font-weight:600;letter-spacing:-.04em}
 .brand .ball{background:radial-gradient(circle at 35% 35%,#ffae73,#ff7a2f 55%,#c24e12)!important;box-shadow:0 0 18px rgba(255,122,47,.45)!important}
+
+/* v6: foil crimp seals on the pack, like a real card pack */
+.pack{--z:6px;filter:drop-shadow(0 24px 30px rgba(0,0,0,.55))}
+.pack:hover,.pack:focus-visible{filter:drop-shadow(0 24px 30px rgba(0,0,0,.55)) drop-shadow(0 0 26px rgba(182,156,255,.28))}
+.pk-top,.pk-crimp{
+  background:
+    linear-gradient(100deg,transparent 35%,rgba(255,255,255,.95) 48%,rgba(255,255,255,.2) 54%,transparent 62%),
+    repeating-linear-gradient(90deg,rgba(255,255,255,.6) 0 1px,rgba(0,0,0,.3) 1px 2.4px,transparent 2.4px 4px),
+    linear-gradient(90deg,rgba(255,60,190,.22),rgba(60,200,255,.22) 25%,rgba(190,255,90,.18) 50%,rgba(255,200,40,.2) 75%,rgba(255,60,190,.22)),
+    linear-gradient(180deg,#eef1f6 0%,#9ba2ae 20%,#fbfcfe 42%,#7b8290 66%,#cfd4dd 86%,#8e95a2 100%);
+  background-size:300% 100%,auto,200% 100%,auto;
+  background-position:-120% 0,0 0,0 0,0 0;
+  background-blend-mode:screen,overlay,color-dodge,normal;
+  animation:pkfoil 3.4s ease-in-out infinite}
+@keyframes pkfoil{
+  0%{background-position:-120% 0,0 0,0 0,0 0}
+  55%,100%{background-position:220% 0,0 0,100% 0,0 0}}
+.pk-top{border-radius:0;box-shadow:inset 0 -2px 0 rgba(0,0,0,.35);
+  -webkit-mask:conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) top/calc(var(--z)*2) var(--z) repeat-x,linear-gradient(#000 0 0) bottom/100% calc(100% - var(--z) + 1px) no-repeat;
+          mask:conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) top/calc(var(--z)*2) var(--z) repeat-x,linear-gradient(#000 0 0) bottom/100% calc(100% - var(--z) + 1px) no-repeat}
+.pk-top i{bottom:5px;border-bottom:1.5px dashed rgba(40,40,60,.55)}
+.pk-top::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.35))}
+.pk-body{border-radius:0;box-shadow:none;
+  -webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/calc(var(--z)*2) var(--z) repeat-x,linear-gradient(#000 0 0) top/100% calc(100% - var(--z) + 1px) no-repeat;
+          mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/calc(var(--z)*2) var(--z) repeat-x,linear-gradient(#000 0 0) top/100% calc(100% - var(--z) + 1px) no-repeat}
+.pk-crimp{height:9%;box-shadow:inset 0 2px 0 rgba(0,0,0,.35),inset 0 3px 6px rgba(0,0,0,.25)}
+@media (prefers-reduced-motion: reduce){.pk-top,.pk-crimp{animation:none;background-position:30% 0,0 0,0 0,0 0}}
