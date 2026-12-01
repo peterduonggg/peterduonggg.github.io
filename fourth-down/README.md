@@ -2,7 +2,7 @@
 
 Should they have gone for it? A win-probability model built on every NFL play since 2006, used to grade every 4th-down call: go for it, kick the field goal, or punt.
 
-**Live page:** https://peterduonggg.github.io/github.io/fourth-down/
+**Live page:** https://peterduonggg.github.io/fourth-down/
 
 ## How it works
 

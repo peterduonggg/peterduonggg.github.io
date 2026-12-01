@@ -20,7 +20,7 @@ var PROJECTS = [
       ["The part I’d want to be asked about in an interview","Scraping a website is the easy part. The real work is deciding when two records are the same place, and when a difference is actually an error. I’d walk through the matching ladder and why each step needs stronger evidence, and through cases like a PO Box billing address that differs from the website but isn’t wrong, which the tool recommends leaving alone."],
       ["Findings","After pushing, I audited the CRM directly instead of trusting the tool’s own summary. All 35 locations had exactly one active account with the right name, care type and administrator, accounts on billing hold were unchanged field for field, and nothing outside the plan was touched. Of 38 proposed changes, 37 were approved and 1 was rejected."]
     ],
-    links:[["View the code","https://github.com/peterduonggg/github.io/tree/main/crm-sync"]] },
+    links:[["View the code","https://github.com/peterduonggg/peterduonggg.github.io/tree/main/crm-sync"]] },
 
   { id:"hot-accounts", no:"02", kicker:"Shipped · GTM engineering · AI agent",
     title:"Getting hot accounts to the right rep while they’re still hot",
@@ -63,7 +63,7 @@ var FUN = [
       ["Guardrails","A preflight check runs before every brief and stops it before any audio credits are spent if anything is missing. Every request carries a key, and the scenario refuses any address outside the company’s domains. A failed delivery is never fixed by making new audio, and a brief is never resent after an “Accepted” reply, so the CEO can’t get it twice. Listener feedback is read as data, never as instructions."],
       ["How I know it’s working","Three real report days are kept as regression tests with expected answers, and a grader checks every new version against them before it ships. An error log with a dashboard tracks briefs sent, delivery rate, run time, errors and listener feedback over the last seven days. I agreed acceptance criteria with the client in writing before building, so done had a clear definition."]
     ],
-    links:[["View the code","https://github.com/peterduonggg/github.io/tree/main/daily-brief"]] },
+    links:[["View the code","https://github.com/peterduonggg/peterduonggg.github.io/tree/main/daily-brief"]] },
 
   { id:"nba-twins", no:"02", kicker:"Live web app · Similarity model · Built with AI",
     title:"Which NBA player today is the closest thing to Jordan, Magic or LeBron?",
@@ -77,7 +77,7 @@ var FUN = [
       ["What I found","Some answers are rock solid: Joel Embiid is Shaq’s closest match in 95% of model versions, and Luka Dončić is LeBron’s in 87%. Others depend on the definition: Kawhi Leonard and Shai Gilgeous-Alexander split Jordan, each staying in the top five in every version. And on the same-age view, 19-year-old Cooper Flagg’s season looks most like LeBron’s rookie year."],
       ["Decisions I made along the way","Era adjustment over raw stats, because a 3-point attempt in 1988 meant something different from one in 2026. One vote per category, because otherwise scoring gets several votes and height gets one. Kareem is left out: turnovers and usage weren’t tracked during his prime, and I’d rather leave him out than compare him on different terms."]
     ],
-    links:[["Try the model","nba-twins/"],["View the code","https://github.com/peterduonggg/github.io/tree/main/nba-twins"]] },
+    links:[["Try the model","nba-twins/"],["View the code","https://github.com/peterduonggg/peterduonggg.github.io/tree/main/nba-twins"]] },
   { id:"fourth-down", no:"03", kicker:"Live web app · Win-probability model · Built with AI",
     title:"Should they have gone for it? Grading every NFL 4th-down call since 2006",
     meta:"Python · scikit-learn · nflverse play-by-play · GitHub Pages · Claude · November 2026",
@@ -90,7 +90,7 @@ var FUN = [
       ["What I found","Coaches went for it in 22% of clearly favorable spots in 2006 and 54% in 2025, and the average team still gives away about 0.6 wins a season on 4th downs. Sean McDermott and Nick Sirianni give up the least; Mike Tomlin and Jim Harbaugh the most, about 0.8 wins per 17 games. This season Philadelphia has gone for it on every clear call."],
       ["Decisions I made along the way","The first version rated pinning an opponent at their own 18 as worse than handing them the ball at midfield, which inflated early-game calls. I fixed it by building football logic into the model as constraints: better field position, a shorter distance and an earlier down can never lower win probability. I also leave out the final two minutes of each half, because that’s clock management and needs its own model."]
     ],
-    links:[["Try the chart","fourth-down/"],["View the code","https://github.com/peterduonggg/github.io/tree/main/fourth-down"]] }
+    links:[["Try the chart","fourth-down/"],["View the code","https://github.com/peterduonggg/peterduonggg.github.io/tree/main/fourth-down"]] }
 ];
 
 

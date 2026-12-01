@@ -2,7 +2,7 @@
 
 Which player in today's NBA is the closest statistical match to the all-time greats?
 
-**Live page:** https://peterduonggg.github.io/github.io/nba-twins/
+**Live page:** https://peterduonggg.github.io/nba-twins/
 
 ## What it does
 
