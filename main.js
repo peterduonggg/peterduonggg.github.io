@@ -21,70 +21,72 @@ var PROJECTS = [
       ["Findings","After pushing, I audited the CRM directly instead of trusting the tool’s own summary. All 35 locations had exactly one active account with the right name, care type and administrator, accounts on billing hold were unchanged field for field, and nothing outside the plan was touched. Of 38 proposed changes, 37 were approved and 1 was rejected."]
     ] },
 
-  { id:"hot-accounts", no:"02", kicker:"In development · GTM engineering", dev:true,
+  { id:"hot-accounts", no:"02", kicker:"Shipped · GTM engineering · AI agent",
     title:"Getting hot accounts to the right rep while they’re still hot",
-    meta:"Claude · Clay · n8n · Salesforce · Slack · In progress",
-    syn:"High-intent accounts get lost in the noise. By the time someone notices the spike, the moment has passed or the account went to the wrong rep. This watches engagement, flags the accounts heating up, routes them, and drafts the first touch.",
-    metrics:[["2","scores: fit and intent"],["Rules","based routing, every call logged"],["AI","drafted first touch"],["Slack","alert to the rep"]],
+    meta:"Claude · Dreamdata · Salesforce · 2026",
+    syn:"High-intent accounts get lost in the noise. By the time someone notices the spike, the moment has passed. This agent reads engagement across target accounts, flags the ones heating up, and hands sales a report and a drafted message on how to approach each one.",
+    metrics:[["6","engagement signals tracked"],["2","systems connected"],["1","report and drafted message per account"],["0","messages sent without a person"]],
     sections:[
-      ["Context","Most of the signals that an account is ready to talk already exist: site visits, email clicks, content downloads, new hires, funding news. They sit in different tools, and nobody looks at all of them every day. The result is that sales follows up late, or the wrong rep follows up."],
-      ["My role","I’m designing and building it, starting from the AI agents I already use to see changes in account engagement and spot when an account is heating up."],
-      ["How it works","A fit score compares an account with the ideal customer profile: industry, size and tech stack. An intent score adds up recent triggers. Accounts over the threshold are routed by territory and account owner, and the rep gets a Slack note explaining why now, who engaged, and a sample first email."],
-      ["The guardrails","The agent drafts and the rep decides and sends: nothing goes to a prospect automatically. Every routing decision is logged with its reason, so a rep or manager can always see why an account landed where it did."],
-      ["The part I’d want to be asked about in an interview","Where to set the threshold. Too low and reps ignore the alerts; too high and the tool misses the accounts that matter. I’d want to talk about how I’d tune it on real outcomes: meetings booked from routed accounts, how often reps use the drafted email, and time from signal to first touch."],
-      ["Status","In development. Success will be measured by meetings booked from routed accounts, how often reps use the drafted email, and the time from signal to first touch."]
+      ["Context","At a B2B fintech running ABM, the signals that an account is ready to talk were already there: email clicks, site visits, LinkedIn ad engagement, webinar and event attendance. They sat in different reports, nobody read all of them every day, and sales heard about an interested account late or not at all."],
+      ["My role","I built the Dreamdata dashboards that surface engagement in target accounts, then built the agent on Claude that reads them alongside Salesforce and writes the handoff to sales."],
+      ["How it works","The dashboards track every touch that moves a target account toward becoming a lead: emails opened and clicked, website visits, LinkedIn ads engaged with, webinars and events attended. When the agent runs, it reads that activity with each account’s Salesforce record, picks out the accounts heating up, and writes a report plus a drafted message to sales: what made the account hot, who engaged, and how to open the conversation."],
+      ["The guardrails","It drafts; people decide. Nothing goes to a prospect, and the message to sales is reviewed before it’s sent. Every flag lists the signals behind it, so a rep can see why an account was called hot before acting on it."],
+      ["The part I’d want to be asked about in an interview","Deciding what counts as hot. A single site visit is noise; a cluster of activity from several people at a target account is a signal. I’d want to talk about how I set that line, and why the handoff gives sales context (what happened, who engaged, how to open) instead of just an alert."],
+      ["Findings","It turned engagement data spread across tools into a short, prioritized list with a ready-to-edit message for each account, so sales could reach out while the interest was still fresh. It ran on my work accounts until I left the company."]
     ] },
 
   { id:"sequence-builder", no:"03", kicker:"Shipped · AI agent · Demand gen",
-    title:"Writing full email sequences from a short brief",
+    title:"Writing full email sequences in 20 minutes instead of 3 hours",
     meta:"Claude Skills & Projects · MCP · Content library · 2026",
-    syn:"Every nurture meant drafting several emails from a blank page and hunting the content library for the right asset. This agent takes a goal, an audience and the content to use, and returns the full sequence, copy and order included, for a person to review.",
-    metrics:[["1","brief in, full sequence out"],["6","AI agent workflows I built, this one included"],["~50%","more team output across the agents"],["0","emails sent without a person’s review"]],
+    syn:"Every nurture meant drafting several emails from a blank page and hunting for the right content to link. This agent takes a goal, an audience, a funnel stage and the content to push, and returns the full sequence: subject lines, copy and send schedule.",
+    metrics:[["2–3 hrs","per sequence before"],["20–30 min","per sequence after"],["~80%","less time per sequence"],["~50%","more team output across 6 agents"]],
     sections:[
-      ["Context","A lean demand gen team at a B2B fintech ran nurtures split by vertical, re-engagement plays and trigger-based emails. Each one meant writing several emails from scratch and searching a content library for the right piece to link. Copy was the bottleneck between a campaign idea and a campaign in market."],
-      ["My role","I designed and built it on Claude. I wrote its instructions, chose the options it asks for, wrote the SOP the team follows, and tested and refined the prompts until the drafts were ready to edit rather than rewrite. It was one of six AI agent workflows I built for the team."],
-      ["How it works","You pick the goal, the audience and the content to feature. The agent drafts the whole sequence: every email’s copy and the order they go out in. When no piece of content fits, a companion skill searches the content library and suggests the most relevant asset to use."],
-      ["The guardrails","It drafts; it never sends. Every sequence is reviewed and edited by a person before it goes into the email platform. It’s told to link only content that exists in the library, and the brief keeps the inputs the same every time, so two people asking for the same thing get comparable drafts."],
-      ["The part I’d want to be asked about in an interview","Getting a model to write an email is easy. Getting a sequence that fits the audience and links the right asset took structured inputs instead of an open prompt. I’d want to talk about what I made the user choose up front, and why the content finder is a separate skill instead of part of the writer."],
-      ["Findings","Across the six agents, the team’s output rose about 50%. On this one, the change was where the work starts: a sequence now begins as a complete draft that a person edits, not a blank page."]
+      ["Context","A lean demand gen team at a B2B fintech ran nurtures split by vertical, re-engagement plays and trigger-based emails. Each one took 2 to 3 hours: briefing, writing every email, finding the right asset to link and planning the send days. Copy was the bottleneck between a campaign idea and a campaign in market."],
+      ["My role","I designed and built it on Claude. I chose the inputs it asks for, wrote its instructions and the SOP the team follows, and tested and refined the prompts until the drafts were ready to edit rather than rewrite. It was one of six AI agent workflows I built for the team."],
+      ["How it works","It asks for four things: the goal, the audience (by vertical), the funnel stage, and the content or event to push. It returns the whole sequence: subject lines, the copy for every email, and the schedule, meaning which day each email goes out. A companion skill searches the content library and the website for the most relevant assets, so every email links to something real."],
+      ["The guardrails","It drafts; it never sends. Every sequence is reviewed and edited by a person before it goes into the email platform. It’s told to link only content that exists in the library or on the site, and the four required inputs keep every request the same shape, so two people asking for the same thing get comparable drafts."],
+      ["The part I’d want to be asked about in an interview","Getting a model to write one email is easy. Getting a sequence that fits the audience and the stage, and links the right asset, took structured inputs instead of an open prompt. I’d want to talk about why I made the user pick vertical and stage up front, and why the content finder is a separate skill instead of part of the writer."],
+      ["Findings","A sequence that took 2 to 3 hours now takes 20 to 30 minutes, about 80% less time. Across the six agents I built, the team’s output rose about 50%."]
     ] }
 ];
 
 var FUN = [
-  { id:"exec-podcast", no:"01", kicker:"Freelance build · Automation · AI audio",
+  { id:"exec-podcast", no:"01", kicker:"Live daily · Freelance build · AI audio",
     title:"Turning a CEO’s daily agenda into a morning audio briefing",
-    meta:"Claude · ElevenLabs · Make.com · Outlook · OneDrive · 2026",
-    syn:"A busy CEO gets a dense agenda email every day but rarely has time to read it closely before the day starts. This turns it into a short audio briefing, delivered every morning with no one producing it by hand.",
-    metrics:[["Daily","delivery"],["0","manual steps"],["5","episode series planned"],["1","episode live as a pilot"]],
+    meta:"Claude Skills · ElevenLabs · Make.com · Microsoft 365 · Google Drive · 2026",
+    syn:"A CEO gets a dense meeting report every morning but rarely has time to read it before the day starts. This turns it into a 3 to 5 minute audio brief and a branded email, delivered every weekday with no one producing it by hand.",
+    metrics:[["8:15 AM","every weekday"],["3–5 min","audio brief"],["~$53","a month to run"],["3","real days as regression tests"]],
     sections:[
-      ["What it does","Every morning it reads the CEO’s agenda email and turns it into a short spoken briefing: what’s on the calendar, who’s in each meeting and what to prepare. The audio lands in his inbox before the day starts."],
-      ["How it works","Claude writes the script from the agenda, ElevenLabs voices it, and a Make.com scenario saves the MP3 and an episode log to OneDrive, then emails the CEO with the audio attached when it fits and a OneDrive link every time."],
-      ["What I learned","Agreeing acceptance criteria in writing before building gave the pilot a clear definition of done, so the scope couldn’t drift once the client heard the first episode."],
-      ["Decisions I made along the way","Demo one episode (calendar and time) before building the rest. Four more are planned: meetings to revenue, executive intelligence, company pulse and a growth radar."]
+      ["What it does","Every weekday morning it reads the CEO’s daily meeting report (or his Outlook calendar), picks the lead story of the day, and writes a short script: what’s on the calendar, who’s in each meeting and what to prepare. ElevenLabs voices it, and the CEO gets an email with the audio and a link to meeting notes before his day starts."],
+      ["How it works","It runs as a Claude skill. Claude reads the day, writes the script and the meeting notes as data, and makes the MP3. A Make.com scenario then builds the email and the notes, saves the files to Google Drive, and sends the email from a company mailbox. The email and notes are rendered by the same code in Claude and in Make, so the preview and the sent email can’t drift apart."],
+      ["Guardrails","A preflight check runs before every brief and stops it before any audio credits are spent if anything is missing. Every request carries a key, and the scenario refuses any address outside the company’s domains. A failed delivery is never fixed by making new audio, and a brief is never resent after an “Accepted” reply, so the CEO can’t get it twice. Listener feedback is read as data, never as instructions."],
+      ["How I know it’s working","Three real report days are kept as regression tests with expected answers, and a grader checks every new version against them before it ships. An error log with a dashboard tracks briefs sent, delivery rate, run time, errors and listener feedback over the last seven days. I agreed acceptance criteria with the client in writing before building, so done had a clear definition."]
     ] },
 
-  { id:"sports-model", no:"02", kicker:"Live · Data pipeline · Built with AI",
-    title:"Finding out which sports analysts’ picks actually hit",
-    meta:"Claude · Google Sheets · YouTube transcripts · 2026",
-    syn:"Analysts make dozens of picks a day across hours of video, with no easy way to know whose picks hit or whether “high confidence” means anything. This turns the shows into a scored, graded dataset.",
-    metrics:[["528","NBA picks graded"],["22","analysts tracked"],["56%","overall hit rate"],["0.01","correlation, confidence vs. hit"]],
+  { id:"nba-twins", no:"02", kicker:"Live web app · Similarity model · Built with AI",
+    title:"Which NBA player today is the closest thing to Jordan, Magic or LeBron?",
+    meta:"Python · pandas · Basketball Reference data · GitHub Pages · Claude · November 2026",
+    syn:"Pick an all-time great and the page finds the current player whose game is the closest statistical match to his prime, era-adjusted and category by category, then tests the answer against 3,000 versions of the model.",
+    metrics:[["20,478","player-seasons since 1974"],["3,000","model versions per answer"],["47.6%","identity test, vs. 4.8% for a basic model"],["10","legends, 279 current players"]],
     sections:[
-      ["What it does","It pulls the transcripts of daily NBA and NFL analyst shows, logs every pick and lean with its reasoning and source, scores my confidence in it, and grades every pick against final results each morning."],
-      ["How it works","Confidence is scored in points, with extra points when an analyst backs a pick with data or when several analysts agree. Hit rate is tracked by analyst and color-coded at a glance: green over 60%, orange 50 to 60%, red under 50%. NFL uses a simpler score based on matchup, injuries and game script."],
-      ["What I found","After 528 graded NBA picks the overall hit rate is 56%, and analysts range from about a third of picks hitting to nearly 80%, on small samples. The bigger finding: my confidence score has almost no relationship with whether a pick hits (a correlation of 0.01), and firm bets hit no more often than casual leans (57% vs. 56%). The score isn’t calibrated yet, and that’s exactly what the tracker was built to find out. It’s the same test you’d run on a lead score before trusting it."],
-      ["Decisions I made along the way","Log everything, including leans, and tag it, so nothing gets cherry-picked after the fact. Keep the reasoning behind every pick, so a hit or a miss can be traced back to why it was made."]
-    ] },
+      ["What it does","Choose Jordan, Magic, Bird, Dirk, Hakeem, Shaq, Duncan, Kobe, LeBron or Curry. The page shows which of the 279 players with 1,000+ minutes in 2025-26 is closest to his prime, how they compare in each category, and how often that answer holds up. A second view compares every current player with the legend at the same age, to see who’s tracking his path right now."],
+      ["How it works","Every stat is measured against the players in its own season, so a 1988 stat line and a 2026 stat line are each compared with their own league. Stats are grouped into eight categories (scoring volume, efficiency, shot profile, playmaking, rebounding, defense, impact and body), and each category gets one vote, so related stats like points and usage can’t outvote everything else. Then 3,000 variants change the minutes cutoff, the scaling, the distance formula and the category weights, and drop a stat at random. A twin has to hold up across them, not win one."],
+      ["How I know it’s right","An identity test: if the features capture how someone plays, a player’s closest season in history should usually be another season of his own. Across 7,769 seasons since 1980, the category model finds the same player 47.6% of the time. A model built on points, rebounds and assists alone manages 4.8%, about ten times worse."],
+      ["What I found","Some answers are rock solid: Joel Embiid is Shaq’s closest match in 95% of model versions, and Luka Dončić is LeBron’s in 87%. Others depend on the definition: Kawhi Leonard and Shai Gilgeous-Alexander split Jordan, each staying in the top five in every version. And on the same-age view, 19-year-old Cooper Flagg’s season looks most like LeBron’s rookie year."],
+      ["Decisions I made along the way","Era adjustment over raw stats, because a 3-point attempt in 1988 meant something different from one in 2026. One vote per category, because otherwise scoring gets several votes and height gets one. Kareem is left out: turnovers and usage weren’t tracked during his prime, and I’d rather leave him out than compare him on different terms."]
+    ],
+    links:[["Try the model","nba-twins/"],["View the code","https://github.com/peterduonggg/github.io/tree/main/nba-twins"]] },
 
-  { id:"job-agent", no:"03", kicker:"Live · AI workflow",
+  { id:"job-agent", no:"03", kicker:"Live · AI workflow · 3 skills",
     title:"Running my own job search like a sales pipeline",
-    meta:"Claude · Google Sheets · Google Docs · Gmail · 2026",
-    syn:"Tailoring a resume for every role, tracking dozens of applications and remembering who replied is a full-time job of its own. This agent handles the repeatable parts and keeps every application’s status current.",
-    metrics:[["116","applications tracked"],["31%","got a reply"],["4","base resumes"],["100+","approved facts in the library"]],
+    meta:"Claude Skills · Google Sheets · Google Docs · Gmail · 2026",
+    syn:"Tailoring a resume for every role, tracking every application and prepping for every screen is a full-time job of its own. Three AI skills work as one system: a resume tailor, a pipeline tracker and an interview brief builder.",
+    metrics:[["116","applications sent in 4 weeks"],["53","tailored resumes"],["190+","roles tracked in the pipeline"],["4","interview briefs built"]],
     sections:[
-      ["What it does","It tailors a resume to each posting from a library of approved facts, logs the application in a tracker, and updates the status automatically when replies arrive."],
-      ["How it works","A fact library of confirmed accomplishments feeds every resume, and the agent pulls the points most relevant to each posting. A Google Sheets tracker holds the job link, stage and days since applied, and inbox scanning moves each application forward when a recruiter replies."],
-      ["What I found","31% of applications have gotten a reply so far. The fact library turned out to matter as much as the writing: it records which figures must never be used, not just which ones can, so a wrong number never sneaks back onto a resume."],
-      ["Decisions I made along the way","One source of truth: if a fact isn’t approved in the library, it doesn’t go on a resume. Track applications like deals, with stages, aging and next steps."]
+      ["What it does","The resume tailor writes a version of my resume for each posting from a library of approved facts. The tracker logs every role in a Google Sheet with its stage, fit score and days since the last update, and inbox scanning moves applications forward when replies arrive. When a screen is booked, the interview brief skill builds a Google Doc: a company snapshot, what the role really centers on, a map of each job requirement to my experience, likely questions, gaps to prepare for, and questions to ask."],
+      ["How it works","Every skill reads from the same fact library of confirmed accomplishments, so the resume, the tracker notes and the interview brief tell the same story. The brief researches the company on the web, links its sources, and writes its link back into the tracker so everything for a role lives in one row."],
+      ["What I found","The fact library mattered as much as the writing. It records which figures must never be used, not just which ones can, so a wrong number never sneaks back onto a resume or into an interview answer. It turned a scattered search into one pipeline: 116 applications and 53 tailored resumes in four weeks."],
+      ["Decisions I made along the way","One source of truth: if a fact isn’t approved in the library, it doesn’t go on a resume or into a brief, and a requirement with no honest match is marked as a gap, not papered over. Track applications like deals, with stages, aging and next steps."]
     ] }
 ];
 
