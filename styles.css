@@ -529,3 +529,5 @@ footer a:hover{color:var(--lime)}
           mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/calc(var(--z)*2) var(--z) repeat-x,linear-gradient(#000 0 0) top/100% calc(100% - var(--z) + 1px) no-repeat}
 .pk-crimp{height:9%;box-shadow:inset 0 2px 0 rgba(0,0,0,.35),inset 0 3px 6px rgba(0,0,0,.25)}
 @media (prefers-reduced-motion: reduce){.pk-top,.pk-crimp{animation:none;background-position:30% 0,0 0,0 0,0 0}}
+/* v8: clean outline text — fill with page bg painted over the stroke hides internal contour overlaps */
+.closer h2 span,.page-hero h1 span,.contact h1 span{color:var(--bg);-webkit-text-stroke:3px var(--text);paint-order:stroke fill}
