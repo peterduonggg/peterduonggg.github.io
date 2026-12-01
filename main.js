@@ -8,7 +8,7 @@ var hasGithub = GITHUB_URL.indexOf("your-username") === -1;
 
 var PROJECTS = [
   { id:"crm-sync", no:"01", kicker:"Web app · Data quality · Built with AI",
-    title:"Keeping the CRM in sync with who actually owns each facility",
+    title:"Auditing the CRM against the real world: ownership, duplicates and stale accounts",
     meta:"Google Apps Script · Google Sheets · REST API · Claude · November 2026",
     syn:"When facilities change owners, the CRM keeps the old parent company, so reps pitch the wrong decision-maker. This app reads an operator’s website, matches every location to the CRM and proposes each fix with evidence. Nothing is written until a person approves it.",
     metrics:[["100%","of locations matched to one correct account"],["37","CRM errors fixed in one run"],["97%","of proposed fixes approved"],["0","records lost or deleted"]],
