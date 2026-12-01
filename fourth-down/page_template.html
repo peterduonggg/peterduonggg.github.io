@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4th-Down Decision Bot · Should they have gone for it?</title>
+<meta name="description" content="A win-probability model built on every NFL play since 2006 that grades every 4th-down call: go for it, kick, or punt.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23ff7a2f'/%3E%3Cpath d='M16 2v28M2 16h28M6 6c6 6 6 14 0 20M26 6c-6 6-6 14 0 20' stroke='%23331400' stroke-width='1.6' fill='none'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../styles.css">
+<style>
+:root{--go:#c8f046;--fg:#ff7a2f;--punt:#6fa8ff}
+.tw-hero{padding:56px 0 24px}
+.tw-hero h1{font-family:var(--head);font-weight:700;font-size:clamp(36px,5vw,60px);line-height:1.05;letter-spacing:-.02em;margin:18px 0 16px;max-width:900px}
+.tw-hero h1 em{font-style:normal;color:var(--lime)}
+.tw-hero p{color:var(--muted);max-width:720px;font-size:16.5px;margin:0}
+.back{font-family:var(--mono);font-size:12px;letter-spacing:.08em;color:var(--dim);text-decoration:none}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:1px solid rgba(255,255,255,.1);border-radius:18px;overflow:hidden;margin:34px 0 60px}
+.kpis div{padding:22px 20px;border-left:1px solid rgba(255,255,255,.08)}
+.kpis div:first-child{border-left:0}
+.kpis b{display:block;font-family:var(--head);font-size:34px;line-height:1}
+.kpis span{display:block;margin-top:8px;font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);line-height:1.4}
+@media (max-width:800px){.kpis{grid-template-columns:1fr 1fr}.kpis div:nth-child(3){border-left:0}.kpis div:nth-child(n+3){border-top:1px solid rgba(255,255,255,.08)}}
+h2.sh{font-family:var(--head);font-size:clamp(26px,3vw,36px);letter-spacing:-.015em;margin:0 0 8px}
+.shsub{color:var(--muted);max-width:720px;margin:0 0 20px;font-size:15px}
+.ctl{display:flex;flex-wrap:wrap;gap:16px;margin:0 0 16px}
+.seg{display:inline-flex;border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:3px;flex-wrap:wrap}
+.seg button{font:500 12px var(--mono);letter-spacing:.05em;color:var(--dim);background:none;border:0;border-radius:999px;padding:7px 12px;cursor:pointer}
+.seg button.on{background:rgba(255,255,255,.1);color:var(--text)}
+.chartwrap{border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:18px 18px 14px;overflow-x:auto;background:rgba(255,255,255,.015)}
+.chart{display:grid;grid-template-columns:66px repeat(90,minmax(7px,1fr));gap:1px;min-width:760px}
+.chart .c{height:24px;border-radius:2px;cursor:crosshair}
+.chart .rl{font-family:var(--mono);font-size:10.5px;color:var(--dim);display:flex;align-items:center;white-space:nowrap}
+.axis{display:grid;grid-template-columns:66px repeat(90,minmax(7px,1fr));min-width:760px;margin-top:6px;font-family:var(--mono);font-size:10px;color:var(--dim)}
+.axis span{grid-row:1;white-space:nowrap}
+.keyrow{display:flex;flex-wrap:wrap;gap:18px;align-items:center;margin-top:12px;font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.keyrow i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-2px}
+.tip{margin-top:12px;min-height:22px;font-size:14px;color:var(--muted)}
+.tip b{color:var(--text)}
+.sec2{margin-top:70px}
+.trend{display:flex;align-items:flex-end;gap:6px;height:220px;border-bottom:1px solid rgba(255,255,255,.15);padding-top:20px}
+.trend div{flex:1;position:relative;background:linear-gradient(180deg,var(--lime),rgba(200,240,70,.35));border-radius:4px 4px 0 0;min-width:10px}
+.trend div span{position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-family:var(--mono);font-size:9.5px;color:var(--muted);white-space:nowrap}
+.trend div.part{background:repeating-linear-gradient(135deg,rgba(200,240,70,.55) 0 5px,rgba(200,240,70,.2) 5px 10px)}
+.yrs{display:flex;gap:6px;margin-top:6px}
+.yrs span{flex:1;text-align:center;font-family:var(--mono);font-size:9.5px;color:var(--dim);min-width:10px}
+@media (max-width:700px){.yrs span:nth-child(odd){visibility:hidden}.trend div span{display:none}}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media (max-width:900px){.two{grid-template-columns:1fr}}
+.tbl{border:1px solid rgba(255,255,255,.1);border-radius:18px;overflow:hidden}
+.tbl h4{margin:0;padding:16px 20px;font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;border-bottom:1px solid rgba(255,255,255,.08)}
+.tbl h4.g{color:var(--lime)}.tbl h4.r{color:#ff8a6b}
+.tr{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:10px;padding:11px 20px;border-top:1px solid rgba(255,255,255,.06);font-size:14px;align-items:center}
+.tr:first-of-type{border-top:0}
+.tr.h{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.tr small{display:block;font-size:11.5px;color:var(--dim)}
+.calls{display:grid;gap:10px}
+.call{display:grid;grid-template-columns:90px 1fr 120px;gap:16px;align-items:center;border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:14px 18px}
+.call .lost b{display:block;font-family:var(--head);font-size:24px;color:#ff8a6b;line-height:1}
+.call .lost span,.call .yr{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.call .t b{display:block;font-size:15px}
+.call .t span{font-size:13.5px;color:var(--muted)}
+.call .wps{font-family:var(--mono);font-size:11px;color:var(--dim);line-height:1.6;text-align:right}
+@media (max-width:700px){.call{grid-template-columns:70px 1fr}.call .wps{display:none}}
+.method{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin:80px 0 30px}
+@media (max-width:900px){.method{grid-template-columns:1fr}}
+.method h5{margin:0 0 8px;font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--lime)}
+.method p{margin:0;color:var(--muted);font-size:14.5px;line-height:1.6}
+.cal{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin:12px 0 10px;align-items:end;height:90px}
+.cal div{position:relative;background:rgba(255,255,255,.08);border-radius:2px}
+.cal div i{position:absolute;left:0;right:0;border-top:2px solid var(--lime)}
+.src{font-size:12.5px;color:var(--dim);margin:30px 0 60px;line-height:1.6}
+.src a{color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="wrap">
+    <header class="nav">
+      <a class="brand" href="../index.html"><span class="ball"></span>Peter Duong</a>
+      <ul class="links">
+        <li><a href="../index.html">Home</a></li>
+        <li><a href="../projects.html">Projects</a></li>
+        <li><a href="../contact.html">Contact</a></li>
+        <li><a class="ext" href="https://github.com/peterduonggg/github.io/tree/main/fourth-down" target="_blank" rel="noopener">Code</a></li>
+      </ul>
+    </header>
+
+    <section class="tw-hero">
+      <a class="back" href="../projects.html#fourth-down">← Back to projects</a>
+      <h1>Should they have <em>gone for it?</em></h1>
+      <p>A win-probability model built on every NFL play since 2006, used to grade every 4th-down call: go for it, kick the field goal, or punt. The best call is whichever leaves the team most likely to win.</p>
+    </section>
+
+    <div class="kpis" id="kpis"></div>
+
+    <section>
+      <h2 class="sh">The 4th-down chart</h2>
+      <p class="shsub">Pick the score and the clock. Each cell is a 4th down: distance to go (rows) by field position (columns). Brighter means the call is clearer. Hover or tap a cell for the numbers. Assumes evenly matched teams with all timeouts.</p>
+      <div class="ctl">
+        <div class="seg" id="segScore"></div>
+        <div class="seg" id="segTime"></div>
+      </div>
+      <div class="chartwrap">
+        <div class="chart" id="chart"></div>
+        <div class="axis" id="axis"></div>
+        <div class="keyrow"><span><i style="background:var(--go)"></i>Go for it</span><span><i style="background:var(--fg)"></i>Field goal</span><span><i style="background:var(--punt)"></i>Punt</span><span>Faded = close call (under 1 point)</span></div>
+        <div class="tip" id="tip">Hover a cell.</div>
+      </div>
+    </section>
+
+    <section class="sec2">
+      <h2 class="sh">The league is learning, slowly</h2>
+      <p class="shsub">Share of clear “go” spots (going for it beats the next option by __CLEAR__+ points of win probability) where teams actually went for it.</p>
+      <div class="trend" id="trend"></div>
+      <div class="yrs" id="yrs"></div>
+    </section>
+
+    <section class="sec2">
+      <h2 class="sh">Coaches, graded</h2>
+      <p class="shsub">Head coaches with 250+ graded 4th downs since 2018. “Lost” is win probability given up versus the best call, per game; across 17 games it adds up to wins.</p>
+      <div class="two" id="coaches"></div>
+    </section>
+
+    <section class="sec2">
+      <h2 class="sh">__SEASON__ so far</h2>
+      <p class="shsub">Wins given up on 4th downs this season, by team.</p>
+      <div class="two" id="teams"></div>
+    </section>
+
+    <section class="sec2">
+      <h2 class="sh">The costliest calls, last three seasons</h2>
+      <p class="shsub">Graded with more than two minutes left in the half, when the game wasn’t already decided.</p>
+      <div class="calls" id="calls"></div>
+    </section>
+
+    <section class="method">
+      <div>
+        <h5>How it works</h5>
+        <p>Four models feed one decision. A win-probability model (gradient-boosted trees on __PLAYS__ plays) knows the score, clock, field position, down and distance, timeouts and the point spread. A conversion model gives the chance of picking up the first down, a field-goal model the chance of a make by distance, and punt averages say where the opponent starts. Each option’s win probability is the weighted average of its outcomes; the best one is the call.</p>
+      </div>
+      <div>
+        <h5>How I know it’s right</h5>
+        <p>Trained on 2006-2021, tested on __HOLDOUT_FROM__ onward, seasons it never saw. When it said a team had a 65% chance to win, they won 65%. Its accuracy (Brier score __BRIER__) is within 0.003 of nflfastR’s Vegas-adjusted model, the public standard, and better than nflfastR without Vegas (__BRIER_PLAIN__). On __CONV_N__ unseen 4th-down attempts it predicted a __CONV_PRED__% conversion rate; the real rate was __CONV_ACT__%.</p>
+        <div class="cal" id="cal"></div>
+        <p style="font-size:12px;color:var(--dim)">Bars: actual win rate. Line: predicted. Ten bins, unseen seasons.</p>
+      </div>
+      <div>
+        <h5>Limits</h5>
+        <p>The last two minutes of each half are left out: that’s clock management, and it needs its own model. It assumes an average offense, kicker and punter, so a great short-yardage team should go even more often than this says. And it treats every season’s kickoff rules the same way for the chart (current rules).</p>
+      </div>
+    </section>
+    <p class="src">Data: nflverse play-by-play (<a href="https://github.com/nflverse/nflverse-data" target="_blank" rel="noopener">github.com/nflverse/nflverse-data</a>), __SEASONS__. Built by Peter Duong with Claude. <a href="https://github.com/peterduonggg/github.io/tree/main/fourth-down" target="_blank" rel="noopener">View the code ↗</a></p>
+  </div>
+</div>
+<script>
+var D = __DATA__;
+var M = D.meta, score = 0, time = D.times[0];
+function el(id){return document.getElementById(id);}
+function fmtS(s){return s>0?'Up '+s:(s<0?'Down '+(-s):'Tied');}
+// KPIs
+var T = D.trend, last = T.filter(function(t){return t.season < M.current_season;}).slice(-1)[0], first = T[0];
+el('kpis').innerHTML = [
+  [M.graded.toLocaleString(), '4th downs graded since '+first.season],
+  [last.went_when_clear+'%', 'of clear go spots teams went for it in '+last.season+', up from '+first.went_when_clear+'% in '+first.season],
+  [last.wins_lost_per_team.toFixed(2), 'wins per team per season still left on the table ('+last.season+')'],
+  [M.wp_brier.toFixed(3), 'Brier score on unseen seasons, within 0.003 of the public standard']
+].map(function(k){return '<div><b>'+k[0]+'</b><span>'+k[1]+'</span></div>';}).join('');
+// controls
+function seg(id, items, cur, label, onpick){
+  el(id).innerHTML = items.map(function(v){return '<button data-v="'+v+'"'+(String(v)===String(cur)?' class="on"':'')+'>'+label(v)+'</button>';}).join('');
+  el(id).querySelectorAll('button').forEach(function(b){b.addEventListener('click',function(){el(id).querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b);});onpick(b.dataset.v);});});
+}
+seg('segScore', D.scores, score, fmtS, function(v){score=+v;draw();});
+seg('segTime', D.times, time, function(v){return v;}, function(v){time=v;draw();});
+var COL={G:[200,240,70],F:[255,122,47],P:[111,168,255]}, NAME={G:'Go for it',F:'Field goal',P:'Punt'};
+function yardTxt(y){return y>50?'own '+(100-y):(y===50?'midfield':'opp '+y);}
+function draw(){
+  var cells = D.grid[score+'|'+time], h='';
+  D.dists.forEach(function(d){
+    h += '<span class="rl">'+(d===15?'4th & 15':'4th & '+d)+'</span>';
+    for(var y=90;y>=1;y--){
+      var v = cells[y+'_'+Math.min(d,y)], dd = Math.min(d,y);
+      if(!v || (d>y && d!==1)){ h+='<span class="c" style="background:rgba(255,255,255,.03)"></span>'; continue; }
+      var k=v[0], m=+v.slice(1)/10, a=Math.max(.18,Math.min(1,m/5)), c=COL[k];
+      h += '<span class="c" data-k="'+k+'" data-m="'+m+'" data-y="'+y+'" data-d="'+dd+'" style="background:rgba('+c[0]+','+c[1]+','+c[2]+','+a+')"></span>';
+    }
+  });
+  el('chart').innerHTML = h;
+  el('chart').querySelectorAll('.c[data-k]').forEach(function(c){
+    function show(){ el('tip').innerHTML = '<b>4th & '+c.dataset.d+' at the '+yardTxt(+c.dataset.y)+'</b>, '+fmtS(score).toLowerCase()+', '+time+': <b>'+NAME[c.dataset.k]+'</b>, '+(+c.dataset.m).toFixed(1)+' points of win probability better than the next option.'; }
+    c.addEventListener('mouseenter',show); c.addEventListener('click',show);
+  });
+}
+var ax=''; [[90,'Own 10'],[75,'Own 25'],[50,'50'],[25,'Opp 25'],[10,'Opp 10']].forEach(function(p){ax+='<span style="grid-column:'+(2+90-p[0])+'">'+p[1]+'</span>';});
+el('axis').innerHTML = ax;
+draw();
+// trend
+var mx = Math.max.apply(null, T.map(function(t){return t.went_when_clear;}));
+el('trend').innerHTML = T.map(function(t){return '<div class="'+(t.season===M.current_season?'part':'')+'" style="height:'+(t.went_when_clear/mx*100)+'%" title="'+t.season+': '+t.went_when_clear+'%"><span>'+Math.round(t.went_when_clear)+'%</span></div>';}).join('');
+el('yrs').innerHTML = T.map(function(t){return '<span>'+String(t.season).slice(2)+(t.season===M.current_season?'*':'')+'</span>';}).join('');
+// coaches
+var C = D.coaches;
+function ctab(list, title, cls){ return '<div class="tbl"><h4 class="'+cls+'">'+title+'</h4><div class="tr h"><span>Coach</span><span>Went for it when clear</span><span>Lost per game</span></div>'+
+  list.map(function(c){return '<div class="tr"><span>'+c.coach+'<small>'+c.seasons+' · '+c.decisions+' calls</small></span><span>'+c.follow_pct+'%</span><span>'+c.wp_lost_per_game.toFixed(1)+' pts<small>'+c.wins_lost_per_17.toFixed(2)+' wins / 17 games</small></span></div>';}).join('')+'</div>'; }
+el('coaches').innerHTML = ctab(C.slice(0,6),'Best decision-makers','g') + ctab(C.slice(-6).reverse(),'Most left on the table','r');
+var TM = D.teams;
+function ttab(list, title, cls){ return '<div class="tbl"><h4 class="'+cls+'">'+title+'</h4><div class="tr h"><span>Team</span><span>Went for it when clear</span><span>Wins lost</span></div>'+
+  list.map(function(t){return '<div class="tr"><span>'+t.team+'<small>'+t.games+' games · '+t.decisions+' calls</small></span><span>'+(t.follow_pct==null?'–':t.follow_pct+'%')+'</span><span>'+t.wins_lost.toFixed(2)+'</span></div>';}).join('')+'</div>'; }
+el('teams').innerHTML = ttab(TM.slice(0,5),'Sharpest','g') + ttab(TM.slice(-5).reverse(),'Most wins given up','r');
+// calls
+el('calls').innerHTML = D.blunders.slice(0,8).map(function(b){
+  return '<div class="call"><div class="lost"><b>-'+b.wp_lost.toFixed(1)+'</b><span>pts of WP</span></div>'+
+    '<div class="t"><b>'+b.team+' vs '+b.opp+' · '+b.coach+'</b><span>'+b.situation+'. Chose to '+b.did+'; should '+b.should+' ('+b.p_conv+'% to convert).</span><div class="yr">'+b.season+' · week '+b.week+'</div></div>'+
+    '<div class="wps">Go '+(b.wp.go==null?'–':b.wp.go+'%')+'<br>FG '+(b.wp.fg==null?'–':b.wp.fg+'%')+'<br>Punt '+(b.wp.punt==null?'–':b.wp.punt+'%')+'</div></div>';
+}).join('');
+// calibration
+el('cal').innerHTML = M.wp_calibration.map(function(c){return '<div style="height:'+c.actual+'%"><i style="bottom:'+(c.pred/c.actual*100)+'%"></i></div>';}).join('');
+</script>
+</body>
+</html>

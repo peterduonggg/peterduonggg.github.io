@@ -77,8 +77,22 @@ var FUN = [
       ["What I found","Some answers are rock solid: Joel Embiid is Shaq’s closest match in 95% of model versions, and Luka Dončić is LeBron’s in 87%. Others depend on the definition: Kawhi Leonard and Shai Gilgeous-Alexander split Jordan, each staying in the top five in every version. And on the same-age view, 19-year-old Cooper Flagg’s season looks most like LeBron’s rookie year."],
       ["Decisions I made along the way","Era adjustment over raw stats, because a 3-point attempt in 1988 meant something different from one in 2026. One vote per category, because otherwise scoring gets several votes and height gets one. Kareem is left out: turnovers and usage weren’t tracked during his prime, and I’d rather leave him out than compare him on different terms."]
     ],
-    links:[["Try the model","nba-twins/"],["View the code","https://github.com/peterduonggg/github.io/tree/main/nba-twins"]] }
+    links:[["Try the model","nba-twins/"],["View the code","https://github.com/peterduonggg/github.io/tree/main/nba-twins"]] },
+  { id:"fourth-down", no:"03", kicker:"Live web app · Win-probability model · Built with AI",
+    title:"Should they have gone for it? Grading every NFL 4th-down call since 2006",
+    meta:"Python · scikit-learn · nflverse play-by-play · GitHub Pages · Claude · November 2026",
+    syn:"A win-probability model built on 831,000 NFL plays that grades every 4th-down decision (go for it, kick or punt) by how much it changed the team’s chances of winning. Coaches still pass up about half of the clear chances to go for it.",
+    metrics:[["71,037","4th-down calls graded"],["54%","of clear go-for-it spots teams actually went (2025), up from 22%"],["0.59","wins a season the average team still gives away"],["53.8 vs 53.9%","predicted vs. actual conversion rate on unseen seasons"]],
+    sections:[
+      ["What it does","Every 4th down since 2006 gets a grade: the win probability after going for it, kicking a field goal and punting, the best call, and how much the coach’s actual choice cost. The page has an interactive 4th-down chart for any score and clock, the league’s trend over 20 seasons, a coach leaderboard, this season’s teams, and the costliest calls of the last three years."],
+      ["How it works","Four models feed one decision. A win-probability model (gradient-boosted trees) reads score, clock, field position, down and distance, timeouts and the point spread. A conversion model gives the chance of picking up the first down, a field-goal model the chance of a make by distance, and punt averages say where the opponent starts. Each option’s win probability is the weighted average of its outcomes, and the best one is the call."],
+      ["How I know it’s right","I trained on 2006 to 2021 and tested on 2022 onward, seasons the model never saw. When it said a team had a 65% chance to win, they won 65%. Its accuracy is within 0.003 of nflfastR’s Vegas-adjusted model, the public standard, and better than nflfastR without Vegas. On 3,853 unseen 4th-down attempts it predicted a 53.8% conversion rate; the real rate was 53.9%."],
+      ["What I found","Coaches went for it in 22% of clearly favorable spots in 2006 and 54% in 2025, and the average team still gives away about 0.6 wins a season on 4th downs. Sean McDermott and Nick Sirianni give up the least; Mike Tomlin and Jim Harbaugh the most, about 0.8 wins per 17 games. This season Philadelphia has gone for it on every clear call."],
+      ["Decisions I made along the way","The first version rated pinning an opponent at their own 18 as worse than handing them the ball at midfield, which inflated early-game calls. I fixed it by building football logic into the model as constraints: better field position, a shorter distance and an earlier down can never lower win probability. I also leave out the final two minutes of each half, because that’s clock management and needs its own model."]
+    ],
+    links:[["Try the chart","fourth-down/"],["View the code","https://github.com/peterduonggg/github.io/tree/main/fourth-down"]] }
 ];
+
 
 function projectHTML(p){
   var met=p.metrics.map(function(m){return '<div><b>'+m[0]+'</b><span>'+m[1]+'</span></div>';}).join('');
