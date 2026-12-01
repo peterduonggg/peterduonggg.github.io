@@ -1,0 +1,118 @@
+{
+  "input": [
+    {
+      "name": "request_id",
+      "type": "text",
+      "required": true,
+      "help": "send_id printed by fill_email.py; finds this run's row in the Replies tab"
+    },
+    {
+      "name": "key",
+      "type": "text",
+      "required": true
+    },
+    {
+      "name": "mode",
+      "type": "text",
+      "required": true
+    },
+    {
+      "name": "to",
+      "type": "text",
+      "multiline": false
+    },
+    {
+      "name": "person_email",
+      "type": "text",
+      "multiline": false
+    },
+    {
+      "name": "person_name",
+      "type": "text",
+      "multiline": false
+    },
+    {
+      "name": "subject",
+      "type": "text",
+      "multiline": false
+    },
+    {
+      "name": "html_body",
+      "type": "text",
+      "multiline": true,
+      "help": "v2 requests only (v10 and older editions). Leave empty with a brief."
+    },
+    {
+      "name": "preheader",
+      "type": "text",
+      "multiline": false
+    },
+    {
+      "name": "filename",
+      "type": "text",
+      "multiline": false
+    },
+    {
+      "name": "log_title",
+      "type": "text",
+      "multiline": false
+    },
+    {
+      "name": "date",
+      "type": "text",
+      "multiline": false
+    },
+    {
+      "name": "date_label",
+      "type": "text",
+      "multiline": false
+    },
+    {
+      "name": "audio_url",
+      "type": "text",
+      "multiline": false
+    },
+    {
+      "name": "flow_url",
+      "type": "text",
+      "multiline": false
+    },
+    {
+      "name": "duration_secs",
+      "type": "text",
+      "multiline": false
+    },
+    {
+      "name": "skill_version",
+      "type": "text",
+      "multiline": false
+    },
+    {
+      "name": "log_docx_base64",
+      "type": "text",
+      "multiline": true,
+      "help": "v2 requests only (v10 and older editions). Leave empty with a brief."
+    },
+    {
+      "name": "brief",
+      "type": "text",
+      "multiline": true,
+      "help": "v3 request: brief.json from render.py pack (replaces html_body and log_docx_base64)"
+    },
+    {
+      "name": "started_at",
+      "type": "text",
+      "help": "When Claude started the run (ISO 8601); goes to the Replies tab for run times. Not sent to the webhook."
+    }
+  ],
+  "output": [
+    {
+      "name": "status",
+      "type": "number"
+    },
+    {
+      "name": "body",
+      "type": "text"
+    }
+  ]
+}

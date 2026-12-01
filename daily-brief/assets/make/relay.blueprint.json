@@ -1,0 +1,136 @@
+{
+  "name": "Calendar podcast relay",
+  "flow": [
+    {
+      "id": 1,
+      "module": "http:MakeRequest",
+      "version": 4,
+      "parameters": {
+        "authenticationType": "noAuth"
+      },
+      "mapper": {
+        "url": "<WEBHOOK_URL>",
+        "method": "post",
+        "contentType": "urlEncoded",
+        "urlEncodedBodyContent": [
+          {
+            "name": "key",
+            "value": "{{var.input.key}}"
+          },
+          {
+            "name": "mode",
+            "value": "{{var.input.mode}}"
+          },
+          {
+            "name": "to",
+            "value": "{{var.input.to}}"
+          },
+          {
+            "name": "person_email",
+            "value": "{{var.input.person_email}}"
+          },
+          {
+            "name": "person_name",
+            "value": "{{var.input.person_name}}"
+          },
+          {
+            "name": "subject",
+            "value": "{{var.input.subject}}"
+          },
+          {
+            "name": "html_body",
+            "value": "{{var.input.html_body}}"
+          },
+          {
+            "name": "preheader",
+            "value": "{{var.input.preheader}}"
+          },
+          {
+            "name": "filename",
+            "value": "{{var.input.filename}}"
+          },
+          {
+            "name": "log_title",
+            "value": "{{var.input.log_title}}"
+          },
+          {
+            "name": "date",
+            "value": "{{var.input.date}}"
+          },
+          {
+            "name": "date_label",
+            "value": "{{var.input.date_label}}"
+          },
+          {
+            "name": "audio_url",
+            "value": "{{var.input.audio_url}}"
+          },
+          {
+            "name": "flow_url",
+            "value": "{{var.input.flow_url}}"
+          },
+          {
+            "name": "duration_secs",
+            "value": "{{var.input.duration_secs}}"
+          },
+          {
+            "name": "skill_version",
+            "value": "{{var.input.skill_version}}"
+          },
+          {
+            "name": "log_docx_base64",
+            "value": "{{var.input.log_docx_base64}}"
+          },
+          {
+            "name": "brief",
+            "value": "{{var.input.brief}}"
+          }
+        ],
+        "parseResponse": false,
+        "stopOnHttpError": false,
+        "allowRedirects": true,
+        "shareCookies": false,
+        "requestCompressedContent": true,
+        "timeout": 300
+      }
+    },
+    {
+      "id": 3,
+      "module": "google-sheets:addRow",
+      "version": 2,
+      "parameters": {
+        "__IMTCONN__": "<SHEETS_CONNECTION>"
+      },
+      "mapper": {
+        "mode": "select",
+        "from": "drive",
+        "spreadsheetId": "<ERROR_LOG_SHEET>",
+        "sheetId": "Replies",
+        "includesHeaders": true,
+        "useColumnHeaders": true,
+        "valueInputOption": "RAW",
+        "insertUnformatted": false,
+        "values": {
+          "Timestamp": "{{formatDate(now; \"YYYY-MM-DD HH:mm:ss\"; \"America/New_York\")}}",
+          "Request": "{{var.input.request_id}}",
+          "Status": "{{1.statusCode}}",
+          "Reply": "{{toString(1.data)}}",
+          "Started": "{{if(var.input.started_at; formatDate(parseDate(var.input.started_at; \"YYYY-MM-DDTHH:mm:ssZ\"); \"YYYY-MM-DD HH:mm:ss\"; \"America/New_York\"); \"\")}}"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "module": "scenario-service:ReturnData",
+      "version": 2,
+      "parameters": {},
+      "mapper": {
+        "status": "{{1.statusCode}}",
+        "body": "{{toString(1.data)}}"
+      }
+    }
+  ],
+  "metadata": {
+    "version": 1
+  }
+}

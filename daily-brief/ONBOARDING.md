@@ -1,0 +1,58 @@
+# Onboarding (each person, in any new Claude account) and preflight details
+
+Read this file when SKILL.md section 0.2 sends you here: the first use of the skill in a Claude account (no preferences file, or no `onboarded` mark), "set up my calendar podcast", "continue my calendar podcast setup", "change my preferences", or any run whose preflight fails.
+
+Onboarding takes a person from "the skill is uploaded" to "a brief is in my inbox". The person never has to know the order of things.
+
+## How Claude runs it
+
+- **Task list first:** one task per step below (O1 to O10).
+- **Check everything first, then show one list.** Run every check that doesn't depend on another step before asking anything: `onboard.py` (O1 to O4), Microsoft 365 (O5), Make and Google Sheets (O5b, when `delivery_route` is `connector` or `auto`) and ElevenLabs (O6). Report the passes in one line ("Code, company edition, renderer and Microsoft 365 are ready."). Then show **every** fix that is needed in one list, grouped by who does it: "you", "your Claude Owner", "IT". Each fix is one line on what's wrong plus the numbered clicks. Don't make the person go through three rounds for three independent problems.
+- Then ask with AskUserQuestion: **"Done, check again"**, **"Someone else has to do this"**, and, when every open fix is optional, **"Skip for now"**. On "Done", run all the checks again. If something still fails after a change in Settings, the change may only apply to new chats: say "Open a new chat and say *continue my calendar podcast setup*", and stop.
+- **Ask the plan once, only when a fix depends on it** (network for the webhook route, connectors): "Which Claude plan is this account on?" with **Pro or Max**, **Team**, **Enterprise**, **Not sure**. "Not sure": give the steps for Pro or Max, and say a Team or Enterprise account shows an Organization settings page to its Owner.
+- **"Someone else has to do this"**: write the request for them in plain words with the exact setting and values (the "Note for" column) so the person can paste it into a message. Stop; onboarding picks up from there next time.
+- **Resume anywhere.** Any run starts again at the checks; passed steps re-check in seconds.
+- **Finish** with a short table (step, status) and what to say next ("run my calendar podcast").
+
+## Steps
+
+**Steps O1 to O4: one script.** `python3 <skill folder>/assets/onboard.py`. It prints one line per check and a JSON line: `next` is the first step that needs a fix, `node_path` is what section 11 uses as `NODE_PATH`, `delivery_route` is the company's setting, and each step's `fix` names a row in the table below. If Claude can't run any command at all, that is O1's failure.
+
+| Step | What | Check | Fix (shown to the person) | Note for someone else |
+|---|---|---|---|---|
+| **O1** | Code execution | `onboard.py` runs. | Settings › Capabilities › turn on **Code execution and file creation**. On Team or Enterprise, if the switch is missing, the Owner turns it on in Organization settings › Capabilities. Then open a new chat. | Owner: "Please turn on Code execution and file creation (Organization settings › Capabilities)." |
+| **O2** | Company edition (`edition`) | `company.json` in the skill folder, every required key set. | This copy is the generic skill. 1) Get the **company edition ZIP** from IT (for Acme: `calendar-podcast-acme-<version>.zip`). 2) Settings › Capabilities › Skills › **Upload skill**. 3) Switch off any other copy named calendar-podcast. 4) Open a new chat and say "continue my calendar podcast setup". **First ask**: "Are you setting this up for yourself, or for the company (IT)?" IT: read IT_SETUP.md instead. | IT (`it_contact`): "Please send me the company edition of the calendar-podcast skill (the ZIP for Upload skill)." |
+| | (`edition_incomplete`) | Some keys missing. | IT rebuilds the edition (IT_SETUP.md I11 and I12). | IT: "The calendar-podcast company edition is missing: <keys>. Please rebuild it." |
+| | (`edition_optional`) | `it_contact` not set. | Nothing for the person to do; mention it once. | IT: "Please set it_contact in the calendar-podcast company.json." |
+| **O3** | Network (`network`) | The Make webhook answers the ping. Only a FAIL when `delivery_route` is `webhook`. | **Pro or Max:** Settings › Capabilities › turn on **Allow network egress**, then open a new chat. **Team or Enterprise:** the Owner sets Organization settings › Capabilities › network to **package managers and specific domains** and adds the hosts in the JSON's `hosts`. | Owner: "Please allow these domains for code execution (Organization settings › Capabilities › package managers and specific domains): <hosts>." |
+| | (`network_connector`) | Webhook host blocked, but the connector route is available. | Nothing to do: briefs go through the Make connector (O5b). | |
+| | (`network_optional`) | Audio or logo host not reachable. | Nothing to do: Make fetches the audio, and email clients load the logo themselves. | |
+| | (`it_key`, `it_scenario`) | 401, `Accepted`, or another reply. | Make isn't ready on IT's side. | IT: "The calendar-podcast Make scenario answered <reply> to a ping. Please check it's On and its key matches the company edition." |
+| **O4** | Renderer (`render`) | `onboard.py` renders the bundled sample brief (email and notes) with `assets/render`, the same code Make runs. Python only since v11; no Node. | The skill copy is damaged or incomplete: reinstall the company edition. | IT: "The calendar-podcast renderer check fails: <error>. Please rebuild the company edition." |
+| **O5** | Microsoft 365 | ToolSearch `outlook_email_search`; then `get_me`. Show the name and email found and ask "Is this you?" | 1) Customize › Connectors › **Microsoft 365** › Connect. 2) Sign in with the **work** account (personal @outlook.com accounts aren't supported). 3) Switch it on for this chat. Team or Enterprise: if Microsoft 365 isn't listed, the Owner adds it first. "Needs admin approval": the Microsoft admin consents once for everyone. Wrong account: disconnect and connect again. | Owner: "Please enable the Microsoft 365 connector for the organization." Microsoft admin: "Please grant admin consent for Claude's Microsoft 365 connector." |
+| **O5b** | Make connector route | Only when `delivery_route` is `connector` or `auto`. ToolSearch `scenarios_run`; `environment_get` lists a team whose ID is `make_team_id`; `scenarios_get` on `make_relay_scenario_id` shows it active; Google Sheets `get_values` on `Replies!A1:D1` of `admin.make_error_log_sheet` returns the headers. With `auto`, a failure here is fine when O3 passed (the webhook route is used). | 1) Customize › Connectors › **Make** › Connect, signed in with an account that is a member of the company's Make team. 2) Connect **Google Sheets** with an account that can edit the error log. 3) Switch both on for this chat. | IT: "Please add me to the Make team that runs the calendar podcast, and share the Make error-log sheet with me (editor)." |
+| **O6** | ElevenLabs | ToolSearch `creative_generate_speech`; `creative_list_voices` (search the voice name) finds `elevenlabs_voice_id`; `creative_generate_speech` with `estimate_only` true and `generations_count` 1 on one sentence (nothing is charged; it does leave an empty flow in the workspace). | 1) Customize › Connectors › **ElevenLabs** › Connect. 2) Sign in to your seat in the company's ElevenLabs workspace. 3) Switch it on for this chat. Voice not found: you're in another workspace, or IT adds the voice. | IT: "Please give me a seat in the company ElevenLabs workspace with the <voice name> voice." |
+| **O7** | Preferences | If a preferences file exists, show its values and ask only "Keep these?"; on yes, add the `onboarded` mark. Otherwise ask the name to say on air (default: first name from O5) and whether they run it for someone else. If so, ask for that person's email and test delegate access with `outlook_calendar_search` (`calendarOwnerEmail`, today); set `calendar_owner` and `deliver_to` to it, with their agreement. Save: find or create `Calendar Podcast` in their OneDrive root (`sharepoint_folder_search`, or `sharepoint_create_folder`), `sharepoint_upload_file` with `filename` `preferences.json`, the JSON as `content`, `conflictBehavior` `replace`; read it back with `read_resource`. | Write refused: keep the values for this chat, say so, offer to retry. No delegate access: the other person shares the calendar first. | The executive: "Please give me delegate access to your Outlook calendar." |
+| **O8** | The day | Find today's source as in section 1 and show the meeting count. | Nothing found: the report hasn't arrived yet (it must be in this mailbox before the run), an empty calendar, or the wrong account (back to O5). | |
+| **O9** | First brief | Ask: "Ready for a first brief to your inbox? It uses about 3,000 to 5,000 ElevenLabs credits." On yes, run sections 1 to 13; confirm it arrived. | Section 12 lists what each Make reply means. | |
+| **O10** | Schedule (optional) | See "Scheduling" below. Create it only on a yes. | Skip is fine. | |
+
+**The onboarded mark.** When O7 saves the preferences, add `"onboarded": {"date": "<today>", "skill_version": "<version from CHANGELOG.md>"}`. Write it again after O9 with `"first_brief": "<date>"`. The mark only says onboarding finished; every run still does the preflight.
+
+## Scheduling (O10)
+
+1. **Check where the report arrives.** The scheduled run reads the mailbox of the Microsoft 365 account it's signed in to. The Briefly report is sent around 7:57 AM ET. If it reaches this mailbox only as a manual forward later in the day, a morning schedule finds nothing: set up an Outlook rule that forwards it on arrival, or run the brief from the mailbox it's sent to. Say this before creating the schedule.
+2. **Offer weekdays at 8:15 AM** in the person's timezone (after the report), with the prompt "run my calendar podcast". Create it with the scheduling tool only on a yes.
+3. **A run that finds no report for today** sets one one-time retry 45 minutes later (scheduling tool, a one-shot "run my calendar podcast"). If the retry also finds nothing, it sends nothing and the reply says the report never arrived. With `source` `auto`, it does not fall back to the calendar on a report day the listener expects a report.
+4. **Confirm the first scheduled run.** Right after creating the schedule, set a one-time check for 15 minutes after the first scheduled time: search the inbox for that day's "Calendar Podcast - <Ddd, Mmm d>" email and report whether it arrived. A scheduled run starts a fresh session, so every connector (Microsoft 365, ElevenLabs, Make, Google Sheets) must be enabled for scheduled runs too.
+
+## Preflight details (every run)
+
+Before step 1 of a normal run, check quickly and silently:
+
+1. **This account:** `python3 <skill folder>/assets/onboard.py` (code, company edition, network, notes builder). Keep its `node_path` and `delivery_route`.
+2. **The person:** the Microsoft 365 tools exist; `get_me`; the preferences file (SKILL.md section 0.1). No file, or no `onboarded` mark: onboarding from the start.
+3. **Delivery:** with `delivery_route` `connector`, the Make and Google Sheets tools exist. With `auto`, either they exist or O3 passed. With `webhook`, O3 passed.
+4. **ElevenLabs:** the speech tools exist (no estimate).
+
+If any check fails, **stop before generating audio** and run onboarding: say in one line what changed ("Microsoft 365 isn't switched on in this chat"), show the fixes, and wait. A `network_optional`, `network_connector`, `edition_optional` or logo warning doesn't stop the run; mention it once in the final reply.

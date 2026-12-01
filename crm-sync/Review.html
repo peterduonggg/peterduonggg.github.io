@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600;700&family=Lora:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  /* ---- Brand: change these to restyle the whole app ---- */
+  :root{
+    /* palette */
+    --cream:#F8F4EA; --sand:#F0E9D9; --sand-2:#E8DDC2; --raspberry:#CA3051; --raspberry-soft:#FBE9ED;
+    --yellow:#FAFA64; --pink:#EBA8B6; --maroon:#37171A; --ink:#1F2937;
+    --brand:var(--maroon); --accent:var(--raspberry); --accent-soft:var(--raspberry-soft);
+    --ok:#1E7A4F; --ok-soft:#E3F3EA; --danger:#B4232F; --danger-soft:#FBE9ED; --warn:#9A5B00; --warn-soft:#FFF4DA;
+    --muted:#6B5E5F; --line:#E6DCC8; --bg:var(--cream); --card:#FFFFFF;
+    --radius:14px; --font:"Work Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  }
+  *{box-sizing:border-box} body{margin:0;font-family:var(--font);color:var(--ink);background:var(--bg);font-size:14px;line-height:1.45}
+  a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+  header{background:var(--cream);color:var(--maroon);padding:14px 24px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line)}
+  .wordmark{font-weight:700;font-size:22px;letter-spacing:-.03em;color:var(--raspberry)}
+  .divider{width:1px;height:22px;background:var(--sand-2)}
+  .subtitle{font-size:14px;font-weight:500}
+  header .pill{font-size:11px;background:var(--sand);color:var(--maroon);padding:3px 10px;border-radius:999px;font-weight:600}
+  header .spacer{flex:1}
+  header .btn,header .subtitle{white-space:nowrap} header .btn{padding:8px 13px}
+  header{flex-wrap:wrap;row-gap:10px}
+  @media (max-width:1250px){ header .pill{display:none} .search{width:200px} }
+  .search{width:230px;border:1px solid var(--sand-2);background:#fff;color:var(--maroon);border-radius:999px;padding:9px 14px;font:13px var(--font)}
+  .search::placeholder{color:#9C8F86} .search:focus{outline:2px solid var(--pink)}
+  nav.tabs .sep{width:1px;background:var(--line);margin:10px 8px}
+  table.list{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+  table.list th{background:#F9FAFB;color:var(--muted);font-weight:600;font-size:12px;text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);position:sticky;top:0}
+  table.list td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  table.list tr.row{cursor:pointer} table.list tr.row:hover td{background:#F8FAFF}
+  table.list tr.open td{background:#F3F6FF}
+  .pill{display:inline-block;font:600 11px var(--font);padding:2px 8px;border-radius:999px;background:#F3F4F6;color:#374151}
+  .p-Active{background:var(--ok-soft);color:var(--ok)} .p-Inactive{background:#F3F4F6;color:#6B7280} .p-Needs{background:var(--warn-soft);color:var(--warn)}
+  .p-Live{background:var(--ok-soft);color:var(--ok)} .p-Mapped{background:var(--accent-soft);color:#1E3A8A}
+  .filters{display:flex;gap:8px;margin:0 0 12px;flex-wrap:wrap}
+  .filters button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font:600 12px var(--font);color:var(--muted);cursor:pointer}
+  .filters button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .detail{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:6px 2px}
+  .detail h4{margin:4px 0 6px;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+  .kv{display:grid;grid-template-columns:150px 1fr;gap:3px 10px;font-size:13px} .kv span:nth-child(odd){color:var(--muted)}
+  .ops-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px}
+  .opcard{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
+  .opcard h3{margin:0 0 6px;font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .opcard .row2{font-size:13px;margin:5px 0} .opcard .row2 b{color:var(--muted);font-weight:600;display:block;font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+  .btn{border:0;border-radius:999px;padding:9px 16px;font:600 13px var(--font);cursor:pointer;transition:filter .15s,transform .05s}
+  .btn:active{transform:translateY(1px)} .btn:disabled{opacity:.5;cursor:not-allowed}
+  .btn-primary{background:var(--yellow);color:var(--maroon);border:1px solid #E3E35A} .btn-ok{background:var(--raspberry);color:#fff} .btn-danger{background:#fff;color:var(--danger);border:1px solid #F1C7CF}
+  .btn-ghost{background:#fff;color:var(--maroon);border:1px solid var(--line)} .btn-light{background:var(--sand);color:var(--maroon);border:1px solid var(--sand-2)}
+  .btn:hover{filter:brightness(.96)}
+  nav.tabs{display:flex;gap:4px;padding:0 24px;background:var(--cream);border-bottom:1px solid var(--line);position:sticky;top:62px;z-index:19}
+  nav.tabs button{background:none;border:0;padding:12px 14px;font:600 13px var(--font);color:var(--muted);cursor:pointer;border-bottom:2px solid transparent}
+  nav.tabs button.on{color:var(--maroon);border-bottom-color:var(--raspberry)}
+  nav.tabs .count{background:var(--sand);border-radius:999px;padding:1px 8px;margin-left:6px;font-size:12px;color:var(--maroon)}
+  main{max-width:1180px;margin:0 auto;padding:20px 24px 80px}
+  .kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:14px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px}
+  .kpi b{display:block;font-size:24px;letter-spacing:-.02em;color:var(--maroon);font-family:Lora,Georgia,serif} .kpi span{color:var(--muted);font-size:12px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;margin-bottom:12px}
+  .progress{height:8px;background:var(--line);border-radius:999px;overflow:hidden;margin-top:8px}
+  .progress>div{height:100%;background:var(--raspberry);border-radius:999px;transition:width .3s}
+  .toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .toolbar .hint{color:var(--muted);font-size:12px;flex:1;min-width:240px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:6px 14px 6px 10px;cursor:pointer;background:#fff;font-size:13px;color:var(--maroon)}
+  .chip b{font-size:15px}
+  .chip:hover{border-color:#C7CEE0}
+  .tag{display:inline-block;font:600 11.5px var(--font);padding:3px 10px;border-radius:999px;white-space:nowrap}
+  .t-CHOW{background:#FBE0E6;color:#8E1B36}.t-SOLD{background:#F4D9DC;color:#6E1A22}.t-REPARENT{background:#DDE9F5;color:#1D4E7A}
+  .t-DUPLICATE{background:#FBEBC9;color:#7A4B00}.t-UPDATE{background:#DFF1E6;color:#1E6B45}.t-CREATE{background:#D9F0F2;color:#145C66}
+  .t-CONTACT{background:#EFE3F7;color:#5B2A7A}.t-STALE{background:#ECE7E0;color:#5A4E45}.t-CONFIRMED{background:#ECE7E0;color:#5A4E45}
+  .tag{color:inherit}
+  .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:2px}
+  .dot.t-CHOW{background:#CA3051}.dot.t-SOLD{background:#7A2533}.dot.t-REPARENT{background:#2F6FA8}.dot.t-DUPLICATE{background:#D99A1E}
+  .dot.t-UPDATE{background:#2E8B57}.dot.t-CREATE{background:#1C8C99}.dot.t-CONTACT{background:#8A4FB3}.dot.t-STALE{background:#9C8F86}
+  .summary{font-size:14px;color:var(--maroon);background:var(--cream);border-radius:10px;padding:10px 12px;margin:8px 0 2px;line-height:1.5}
+  .gdesc{display:block;font-weight:400;color:var(--muted);font-size:12.5px;margin-top:2px}
+  details.group{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);margin-bottom:10px;overflow:hidden}
+  details.group>summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;align-items:center;gap:10px}
+  details.group>summary::-webkit-details-marker{display:none}
+  details.group>summary .chev{transition:transform .2s;color:var(--muted)} details.group[open]>summary .chev{transform:rotate(90deg)}
+  details.group>summary .gtitle{font-weight:600} details.group>summary .gmeta{color:var(--muted);font-size:12px;flex:1}
+  .group-body{padding:0 16px 6px;border-top:1px solid var(--line);background:#FAFBFD}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:12px 0}
+  .card-head{display:flex;align-items:flex-start;gap:10px}
+  .card-head h3{margin:2px 0 4px;font-size:15px;flex:1}
+  .conf{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:2px 8px;white-space:nowrap}
+  .sel{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);white-space:nowrap;cursor:pointer}
+  .meta{color:var(--muted);font-size:12px}
+  table.cmp{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;margin:10px 0;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  table.cmp th,table.cmp td{padding:7px 10px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+  table.cmp th{background:#F9FAFB;font-weight:600;color:var(--muted);font-size:12px} table.cmp tr:last-child td{border-bottom:0}
+  table.cmp tr.diff td{background:#FFF8E6} table.cmp td.f{color:var(--muted);width:190px}
+  .callout{border-radius:8px;padding:9px 12px;font-size:13px;margin:8px 0}
+  .c-sop{background:#F6F1E4;color:var(--maroon);border-left:3px solid var(--raspberry)} .c-warn{background:var(--danger-soft);color:#8A1C17} .c-info{background:#F3F4F6;color:#374151}
+  .plan{background:#FFFDF6;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:13px;margin:10px 0}
+  .plan .step{padding:4px 0;border-bottom:1px dashed var(--line)} .plan .step:last-child{border-bottom:0}
+  .plan code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+  .k{font-weight:700;font-size:11px;letter-spacing:.04em;color:var(--raspberry);margin-right:6px}
+  .actions{display:flex;gap:8px;align-items:center;margin-top:10px}
+  .actions input[type=text]{flex:1;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:13px var(--font)}
+  details.sub>summary{cursor:pointer;color:var(--accent);font-size:13px;font-weight:600;margin-top:8px}
+  .editgrid{display:grid;grid-template-columns:210px 1fr;gap:8px 12px;align-items:center;margin:10px 0;font-size:13px}
+  .editgrid input,.editgrid select{border:1px solid var(--line);border-radius:8px;padding:7px 9px;font:13px var(--font)}
+  .two-way{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px} .way{border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px;background:#FFFDF8} .way .btn{align-self:flex-start}
+  .irow{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;padding:4px 0;border-bottom:1px dashed var(--line);font-size:13px} .irow:last-child{border-bottom:0} .irow.rej span:first-child{text-decoration:line-through;color:var(--muted)} .s-pending{background:#F3F4F6;color:#374151} .irow .badge-status{white-space:nowrap}
+  .suggest{margin:10px 0 4px;padding:8px 12px;border-radius:8px;font-size:13px;border:1px solid var(--line)} .suggest.s-approve{background:#EEF7F0;border-color:#BFE0C7} .suggest.s-reject{background:#FBECEF;border-color:#EBA8B6} .suggest.s-yourcall{background:#FFF7D6;border-color:#F0DC8A}
+  .badge-status{font:700 11px var(--font);padding:3px 9px;border-radius:999px}
+  .s-approved{background:var(--ok-soft);color:var(--ok)} .s-queued{background:#FFF7D6;color:#7A5B00} .s-exported{background:#E8F0FB;color:#1F4E8C} .s-uploaded{background:var(--ok-soft);color:var(--ok)}
+  details.group{border-color:var(--line)} .group-body{background:#FCFAF4}
+  table.cmp tr.diff td{background:#FFF7D6} .s-rejected{background:var(--danger-soft);color:var(--danger)}
+  .s-undone{background:var(--warn-soft);color:var(--warn)} .s-failed{background:var(--danger-soft);color:var(--danger)}
+  .empty{text-align:center;color:var(--muted);padding:48px}
+  #toast{position:fixed;right:20px;bottom:20px;max-width:520px;background:var(--ink);color:#fff;padding:12px 16px;border-radius:10px;font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.18);opacity:0;transform:translateY(10px);transition:all .25s;z-index:50}
+  #toast.show{opacity:1;transform:none} #toast.err{background:var(--danger)}
+  #busy{position:fixed;inset:0;background:rgba(246,247,251,.7);display:none;align-items:center;justify-content:center;z-index:40;flex-direction:column;gap:12px;color:var(--brand);font-weight:600}
+  #busy.on{display:flex}
+  .modebar{display:flex;align-items:center;gap:12px;padding:10px 24px;font-size:13px;font-weight:600}
+  .modebar.practice{background:#FDFBD0;color:var(--maroon);border-bottom:1px solid #EDEB9A}
+  .modebar.live{background:#FDECEA;color:#8A1C17;border-bottom:1px solid #F3C4C0}
+  .modebar .grow{flex:1;font-weight:500}
+  .spinner{width:34px;height:34px;border:3px solid var(--accent-soft);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<header>
+  <span class="wordmark">Ownership Sync</span><span class="divider"></span>
+  <span class="subtitle">Ownership sync</span>
+  <span class="spacer"></span>
+  <input id="search" class="search" type="search" placeholder="Search accounts…" oninput="searchAccounts(this.value)">
+  <a id="sheetLink" class="btn btn-light" target="_blank" style="text-decoration:none;display:none">Data sheet ↗</a>
+  <a id="crmLink" class="btn btn-light" target="_blank" style="text-decoration:none;display:none">Open CRM ↗</a>
+  <button class="btn btn-light" id="schedBtn" style="display:none" onclick="toggleSchedule()"></button>
+  <button class="btn btn-primary" onclick="runPipeline()">Check for changes</button>
+</header>
+<div id="modebar"></div>
+<nav class="tabs" id="tabs"></nav>
+<main id="app"><div class="empty">Loading…</div></main>
+<div id="busy"><div class="spinner"></div><div id="busyText">Working…</div></div>
+<div id="toast"></div>
+
+<script>
+var S = null, VIEW = 'pending', SELECTED = {}, OPEN = {}, ACCTS = null, HIST = null, SRCS = null, Q = '', AFILTER = 'all', OPENACCT = null, LASTEXPORT = null;
+var LABEL = {CHOW:'Change of ownership: acquired (open balance)', SOLD:'Change of ownership: sold', REPARENT:'Wrong parent company', DUPLICATE:'Duplicate record',
+  UPDATE:'Fix name or address', CREATE:'New facility', CONTACT:'Contact update', STALE:'Not on website anymore', CONFIRMED:'Already correct'};
+var PLURAL = {CHOW:'Change of ownership: acquired (open balance)', SOLD:'Change of ownership: sold', REPARENT:'Wrong parent company', DUPLICATE:'Duplicate records',
+  UPDATE:'Name / address fixes', CREATE:'New facilities', CONTACT:'Contact updates', STALE:'Not on website anymore', CONFIRMED:'Already correct'};
+// Universal wording: works for any operator website; the operator's name only appears on individual cards.
+var HELP = {
+  CHOW:"The facility now belongs to the operator whose website we checked, but the old account still has open invoices. Per the SOP, the old account stays exactly as is; a new account is created under the new parent and the two are linked (CHOW = change of ownership).",
+  SOLD:"The CRM files it under the operator, but another company now has an account at the same address. The old account is linked to the new owner's.",
+  REPARENT:"Listed on the operator's website but filed under a different parent (or none) in the CRM. No open invoices, so the account moves to the correct parent.",
+  DUPLICATE:"More than one CRM record for the same building. The best one is kept; extras are marked Inactive and point to it. Nothing is deleted.",
+  UPDATE:"Under the right parent, but the name or address in the CRM is out of date.",
+  CREATE:"On the operator's website but not in the CRM yet. A new account is created under the operator, with its listed contact.",
+  CONTACT:"A staff contact listed on the website is missing from, or different in, the CRM. The contact is added with their role; a replaced contact is deactivated, not deleted.",
+  STALE:"Under the operator in the CRM but not on its website. No evidence of a sale or closure, so it's flagged Needs Review rather than guessed.",
+  CONFIRMED:"CRM already matches the website."};
+function OP(){ return (S && S.operator && S.operator.name) || 'the operator'; }
+function pname(n){ return String(n||'').replace(' (Parent Account)',''); }
+function lc(x){ return x.charAt(0).toLowerCase() + x.slice(1); }
+function tag(t){ return '<span class="tag t-'+t+'" title="'+t+'">'+esc(LABEL[t]||t)+'</span>'; }
+function summary(p){
+  var ev = p.evidence || {}, loc = ev.location || {}, a = ev.account || {}, f = (p.ops[0]||{}).fields || {};
+  var adminOp = p.ops.filter(function(o){ return o.op==='create_contact'; })[0];
+  var admin = adminOp ? ' Administrator <b>'+esc(adminOp.fields.name)+'</b> is added as a contact.' : '';
+  switch(p.type){
+    case 'CHOW': return '<b>'+esc(loc.name)+'</b> now belongs to '+esc(OP())+', but the CRM still files it under <b>'+esc(a.parent_name)+'</b> and billing has <b>'+money(a.outstanding_ar)+'</b> still owed. So the old account stays untouched for billing, and a <b>new '+esc(OP())+' account</b> is created and linked to it.'+admin;
+    case 'REPARENT': return '<b>'+esc(loc.name)+'</b> is on '+esc(OP())+'\'s website but filed under <b>'+esc(a.parent_name||'no parent')+'</b>. Nothing is owed ('+money(a.outstanding_ar)+' AR), so it simply moves under '+esc(OP())+''+(f.name?' and is renamed to <b>'+esc(f.name)+'</b>':'')+'.';
+    case 'DUPLICATE': return '<b>'+esc(a.name)+'</b> is an extra record for the same building as <b>'+esc((ev.survivor||{}).name)+'</b>. It will be marked Inactive and point to the record we keep.';
+    case 'UPDATE': return '<b>'+esc(a.name)+'</b> is correctly under '+esc(OP())+', but '+Object.keys(f).map(function(k){ return (k==='name'?'the name should be <b>'+esc(f[k])+'</b>':k.replace('billing_','')+' should be <b>'+esc(f[k])+'</b>'); }).join(' and ')+' (per the website).';
+    case 'CREATE': return '<b>'+esc(loc.name)+'</b> ('+esc(loc.city)+', '+esc(loc.state)+') is on '+esc(OP())+'\'s website but has no CRM account. A new account is created under '+esc(OP())+'.'+admin;
+    case 'CONTACT': return esc(p.title)+'.';
+    case 'STALE': return '<b>'+esc(a.name)+'</b> is under '+esc(OP())+' in the CRM but isn\'t on '+esc(OP())+'\'s website. There\'s no sign of a buyer, so it\'s flagged <b>Needs Review</b> for a person to check.';
+    case 'SOLD': var o = ev.new_owner_account || {}; return '<b>'+esc(a.name)+'</b> appears to have been sold: <b>'+esc(o.name)+'</b> ('+esc(o.parent_name)+') has an account at the same address. Billing still has '+money(a.outstanding_ar)+' owed, so the old account stays and is linked to the new owner\'s.';
+    default: return esc(p.title);
+  }
+}
+var SHORT = {CHOW:'change of ownership, billing hold', SOLD:'change of ownership, sold', REPARENT:'move to the correct parent',
+  DUPLICATE:'extra record, retire it', UPDATE:'fix name / address', CREATE:'new facility', CONTACT:'contact',
+  STALE:'not on website', CONFIRMED:'already correct'};
+var VIEWS = {pending:['pending','failed'], approved:['queued'], decided:['approved','exported','uploaded','rejected','undone'], confirmed:['info'], superseded:['superseded']};
+
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function acct(id, text){
+  if(!id || !/^001/.test(id)) return esc(text||id);
+  if(S.mode === 'practice') return S.practiceUrl ? '<a target="_blank" title="Open the practice CRM tab" href="'+esc(S.practiceUrl)+'">'+esc(text||id)+'</a>' : esc(text||id);
+  if(!S.crmBase) return esc(text||id);
+  return '<a target="_blank" href="'+esc(S.crmBase+'/'+id)+'">'+esc(text||id)+'</a>'; }
+function linkIds(t){ return esc(t).replace(/\b(001[A-Z0-9]{15})\b/g, function(m){ return acct(m); }); }
+function money(n){ return '$' + Math.round(Number(n||0)).toLocaleString('en-US'); }
+
+function busy(on, text){ document.getElementById('busy').className = on ? 'on' : ''; document.getElementById('busyText').textContent = text || 'Working…'; }
+function toast(msg, err){ var t = document.getElementById('toast'); t.textContent = msg; t.className = 'show' + (err ? ' err' : ''); clearTimeout(t._h); t._h = setTimeout(function(){ t.className = ''; }, err ? 9000 : 5000); }
+function call(fn, args, text, after){
+  busy(true, text);
+  var r = google.script.run.withSuccessHandler(function(res){
+    busy(false); if(res && res.message) toast(res.message, res.ok === false); ACCTS = null; HIST = null;
+    after ? after(res) : load(); if(VIEW==='accounts') loadAccounts(); if(VIEW==='history') loadHistory();
+  }).withFailureHandler(function(e){ busy(false); toast(e.message || String(e), true); load(); });
+  r[fn].apply(r, args || []);
+}
+function load(){
+  google.script.run.withSuccessHandler(function(st){
+      if(!st){ document.getElementById('app').innerHTML = '<div class="empty">The app couldn\'t read its data. Reload the page; if it keeps happening, check that Code.gs is the latest version.</div>'; return; }
+      S = st;
+      try { render(); } catch(err){ document.getElementById('app').innerHTML = '<div class="empty">Something went wrong drawing this page: '+esc(err.message||err)+'. Try reloading.</div>'; }
+    })
+    .withFailureHandler(function(e){ document.getElementById('app').innerHTML = '<div class="empty">'+esc(e.message||e)+'</div>'; }).getState();
+}
+
+function byStatus(list){ return S.proposals.filter(function(p){ return list.indexOf(p.status) >= 0; }); }
+
+function render(){
+  var l = document.getElementById('crmLink');
+  if(S.mode === 'practice' && S.practiceUrl){ l.href = S.practiceUrl; l.textContent = 'Practice CRM ↗'; l.style.display = ''; }
+  else if(S.mode !== 'practice' && S.crmBase){ l.href = S.crmBase; l.textContent = 'Open CRM ↗'; l.style.display = ''; }
+  else l.style.display = 'none';
+  var mb = document.getElementById('modebar');
+  if(!S.hasToken) mb.innerHTML = '';
+  else if(S.mode === 'practice') mb.innerHTML = '<div class="modebar practice">PRACTICE MODE<span class="grow">Pushes only change a throwaway copy of your CRM (the "Practice CRM" tabs in the data sheet). Your real CRM is not touched.</span>'+
+    '<button class="btn btn-ghost" onclick="resetPractice()">Reset practice copy</button><button class="btn btn-danger" onclick="setMode(\'live\')">Switch to LIVE</button></div>';
+  else mb.innerHTML = '<div class="modebar live">LIVE MODE<span class="grow">Pushing from the Approved tab writes to your real CRM. Approving alone writes nothing.</span><button class="btn btn-ghost" onclick="setMode(\'practice\')">Switch to practice</button></div>';
+  if(S.sheetUrl){ var sl = document.getElementById('sheetLink'); sl.href = S.sheetUrl; sl.style.display = ''; }
+  var sb = document.getElementById('schedBtn'); if(S.hasToken){ sb.style.display = ''; sb.textContent = S.scheduleOn ? 'Daily schedule: on' : 'Daily schedule: off'; }
+  var LABELS = {pending:'Review', approved:'Approved', decided:'Decided', confirmed:'Confirmed', superseded:'Outdated'};
+  document.getElementById('tabs').innerHTML = Object.keys(VIEWS).filter(function(v){ return v !== 'superseded'; }).map(function(v){
+    return '<button class="'+(v===VIEW?'on':'')+'" onclick="go(\''+v+'\')">'+LABELS[v]+
+      '<span class="count">'+byStatus(VIEWS[v]).length+'</span></button>'; }).join('') + '<span class="sep"></span>' +
+    [['sales','Sales summary'],['history','Change log'],['operators','Parent companies'],['websites','Operator websites'],['guide','Guide & SOP']].map(function(x){
+      return '<button class="'+(x[0]===VIEW?'on':'')+'" onclick="go(\''+x[0]+'\')">'+x[1]+'</button>'; }).join('');
+  var app = document.getElementById('app');
+  if(!S.hasToken){ app.innerHTML = '<div class="panel" style="max-width:620px;margin:40px auto"><h3 style="margin-top:0">Set up the sync</h3>'+
+    '<p class="meta">Point it at an operator\'s website. It starts in practice mode, against a copy of the CRM kept in the spreadsheet.</p>'+
+    '<div class="actions" style="flex-direction:column;align-items:stretch;gap:8px">'+
+    '<input type="text" id="site" placeholder="Operator website, e.g. https://www.example-senior-living.com">'+
+    '<input type="text" id="opname" placeholder="Operator name, e.g. Example Senior Living">'+
+    '<input type="text" id="parent" placeholder="Parent account name in the CRM">'+
+    '<button class="btn btn-primary" onclick="saveSetup()">Save and continue</button></div></div>'; return; }
+  if(VIEW === 'sales'){ app.innerHTML = salesView(); return; }
+  if(VIEW === 'accounts'){ app.innerHTML = accountsView(); return; }
+  if(VIEW === 'history'){ app.innerHTML = historyView(); return; }
+  if(VIEW === 'operators'){ app.innerHTML = operatorsView(); return; }
+  if(VIEW === 'websites'){ app.innerHTML = websitesView(); return; }
+  if(VIEW === 'guide'){ app.innerHTML = guideView(); return; }
+  var html = kpis();
+  var items = byStatus(VIEWS[VIEW]);
+  if(VIEW === 'pending') html += pendingView(items);
+  else if(VIEW === 'approved') html += approvedView(items);
+  else {
+    if(VIEW === 'confirmed') html += '<div class="callout c-info"><b>Confirmed</b> = communities on the operator\'s website that already match the CRM: under the right parent, same name, address, and care type, administrator on file. Nothing to change. Listed so you can see every community was checked, not skipped.</div>';
+    if(VIEW === 'superseded') html += '<div class="callout c-info"><b>Outdated</b> = proposals the website made out of date before anyone reviewed them (for example, Bellhaven fixed the address on their own site). Kept for the record; nothing here can be approved. If a different change is now needed, it appears in Review with fresh evidence.</div>'; html += items.length ? items.map(card).join('') : '<div class="empty">Nothing here yet.</div>'; }
+  app.innerHTML = html; updateCount();
+}
+
+function kpis(){
+  var r = S.lastRun || {stats:{}}; var st = r.stats || {};
+  var pending = byStatus(VIEWS.pending), safe = pending.filter(function(p){ return p.safe && p.status==='pending'; }).length;
+  var changed = st.pages_changed == null ? '—' : st.pages_changed + (st.pages_new ? ' <span class="meta">+'+st.pages_new+' new</span>' : '');
+  var tiles = [[st.scraped||'—','communities scraped'+(st.homepage_claims?' · site claims '+st.homepage_claims:'')],[changed,'pages changed since last run'],[st.crm_accounts||'—','CRM accounts'],
+    [st.crm_contacts||'—','CRM contacts'],[pending.length,'waiting for review'],[r.id ? '#'+r.id : '—', r.finished ? 'last checked '+esc(r.finished) : 'not checked yet']];
+  var out = '<div class="kpis">' + tiles.map(function(t){ return '<div class="kpi"><b>'+t[0]+'</b><span>'+t[1]+'</span></div>'; }).join('') + '</div>';
+  (r.warnings||[]).forEach(function(w){ if(w) out += '<div class="callout c-warn">'+esc(w)+'</div>'; });
+  return out;
+}
+
+function pendingView(items){
+  var decided = byStatus(VIEWS.decided).length + byStatus(VIEWS.approved).length, total = decided + items.length, pct = total ? Math.round(100*decided/total) : 100;
+  var safeN = items.filter(function(p){ return p.safe && p.status==='pending'; }).length;
+  var out = '<div class="panel"><div style="display:flex;justify-content:space-between"><b>'+decided+' of '+total+' reviewed</b><span class="meta">'+items.length+' left</span></div>'+
+    '<div class="progress"><div style="width:'+pct+'%"></div></div></div>';
+  if(!items.length) return out + '<div class="empty">All caught up. Nothing waiting for review.</div>';
+  var allN = items.filter(function(p){ return p.status==='pending' && p.ops && p.ops.length; }).length;
+  out += '<div class="panel toolbar"><button class="btn btn-ghost" onclick="selectSafe()" title="Ticks only the clear-cut changes">Select all safe ('+safeN+')</button>'+
+    '<button class="btn btn-ghost" onclick="selectAll()" title="Ticks everything, including the ones that need your judgment">Select all ('+allN+')</button>'+
+    '<button class="btn btn-ghost" onclick="SELECTED={};render()">Clear</button>'+
+    '<button class="btn btn-ok" id="goBtn" onclick="approveSelected()">Approve selected (0)</button>'+
+    '<button class="btn btn-primary" id="sugBtn" onclick="goWithSuggestions()" title="Approve what the tool suggests approving, reject what it suggests rejecting, leave Your call items for you">Go with suggestions (0)</button>'+
+    '<span class="hint"><b>Safe</b> = a clear-cut change: strong match, no warnings, and no similar-looking record that could be the same place. <b>Needs judgment</b> = anything else; read the card first. <b>Select all safe</b> ticks only the safe ones; <b>Select all</b> ticks everything (including the '+(allN-safeN)+' that need judgment). Either way, every approval still runs the same safety and billing-SOP checks. <a href="#" onclick="go(\'guide\');return false">Full definitions</a></span></div>';
+  var groups = {}; items.forEach(function(p){ (groups[p.type] = groups[p.type] || []).push(p); });
+  var types = S.order.filter(function(t){ return groups[t]; });
+  out += '<div class="panel"><div class="chips">' + types.map(function(t){
+    return '<span class="chip" onclick="openGroup(\''+t+'\')"><span class="dot t-'+t+'"></span><b>'+groups[t].length+'</b>'+esc(PLURAL[t]||t)+'</span>'; }).join('') + '</div></div>';
+  types.forEach(function(t){
+    var ps = groups[t], n = ps.filter(function(p){ return p.safe && p.status==='pending'; }).length;
+    out += '<details class="group" id="g-'+t+'" '+(OPEN[t]?'open':'')+' ontoggle="OPEN[\''+t+'\']=this.open"><summary><span class="chev">▶</span>'+tag(t)+
+      '<span class="gmeta" style="flex:1"><span class="gtitle" style="color:var(--maroon)">'+ps.length+' '+esc(lc((ps.length>1?PLURAL[t]:LABEL[t])||t))+'</span> · '+n+' ready to approve · '+(ps.length-n)+' need your judgment<span class="gdesc">'+esc(HELP[t]||'')+'</span></span>'+
+      '<span style="display:flex;gap:6px">'+
+      (n ? '<button class="btn btn-ghost" onclick="event.preventDefault();event.stopPropagation();selectGroup(\''+t+'\')">Select safe ('+n+')</button>' : '')+
+      '<button class="btn btn-ghost" onclick="event.preventDefault();event.stopPropagation();selectGroupAll(\''+t+'\')">Select all ('+ps.filter(function(p){ return p.status==='pending' && p.ops && p.ops.length; }).length+')</button></span>'+
+      '</summary><div class="group-body">'+ps.map(card).join('')+'</div></details>';
+  });
+  return out;
+}
+
+function card(p){
+  var ev = p.evidence || {}, out = '<div class="card" id="c-'+p.fingerprint+'"><div class="card-head"><div style="flex:1">'+
+    tag(p.type)+' <span class="conf">'+esc(p.confidence)+' confidence</span>'+
+    (STATUS_LABEL[p.status] ? ' <span class="badge-status s-'+p.status+'">'+STATUS_LABEL[p.status]+'</span>' : '')+
+    '<h3>'+esc(p.title)+'</h3><div class="summary">'+summary(p)+'</div>';
+  if(ev.location) out += '<div class="meta">Website: <a target="_blank" href="'+esc(ev.location.url)+'">'+esc(ev.location.url)+'</a> · found via '+esc((ev.location.sources||[]).join(', '))+'</div>';
+  out += '</div>';
+  if(p.status==='pending' && p.ops.length) out += '<label class="sel"><input type="checkbox" '+(SELECTED[p.fingerprint]?'checked':'')+' onchange="toggle(\''+p.fingerprint+'\',this.checked)"> select'+(p.safe?' · safe':' · needs judgment: '+esc(whyJudgment(p)))+'</label>';
+  out += '</div>';
+  if(['pending','failed'].indexOf(p.status)>=0 && p.ops.length){
+    var sg = suggest(p);
+    out += '<div class="suggest s-'+sg.action.toLowerCase().replace(/[^a-z]/g,'')+'"><b>Suggested: '+esc(sg.action)+'</b> · '+esc(sg.why)+'</div>';
+  }
+  if(ev.compare){
+    out += '<table class="cmp"><tr><th>Field</th><th>Website</th><th>CRM '+(p.account_id?acct(p.account_id):'')+'</th></tr>' +
+      ev.compare.map(function(r){ return '<tr class="'+(r.differs?'diff':'')+'"><td class="f">'+esc(r.field)+'</td><td>'+esc(r.website)+'</td><td>'+linkIds(r.crm)+'</td></tr>'; }).join('') + '</table>';
+  }
+  if(ev.match_reasons && ev.match_reasons.length) out += '<div class="meta">Why: '+esc(ev.match_reasons.join('; '))+'</div>';
+  ['sop','why_not_inactive','survivor_rule','why','contacts_note'].forEach(function(k){ if(ev[k]) out += '<div class="callout c-sop">'+linkIds(ev[k])+'</div>'; });
+  if(ev.warning) out += '<div class="callout c-warn">'+esc(ev.warning)+'</div>';
+  if(ev.website_administrator && ev.crm_contacts){
+    out += '<div class="meta" style="margin-top:8px">Website administrator: <b>'+esc(ev.website_administrator)+'</b> · CRM contacts today:</div><table class="cmp"><tr><th>Name</th><th>Title</th><th>Status</th></tr>'+
+      (ev.crm_contacts.length ? ev.crm_contacts.map(function(c){ return '<tr><td>'+esc(c.name)+'</td><td>'+esc(c.title)+'</td><td>'+(c.is_active?'active':'inactive')+'</td></tr>'; }).join('') : '<tr><td colspan="3" class="meta">No contacts on this account</td></tr>')+'</table>';
+  }
+  if(ev.near_misses && ev.near_misses.length){
+    out += '<details class="sub" open><summary>Similar CRM accounts considered and NOT matched</summary><table class="cmp"><tr><th>Account</th><th>Name</th><th>Address</th><th>Parent</th><th>Why not</th></tr>'+
+      ev.near_misses.map(function(n){ return '<tr><td>'+acct(n.account_id)+'</td><td>'+esc(n.name)+'</td><td>'+esc(n.address)+'</td><td>'+esc(n.parent)+'</td><td>'+esc(n.why_not)+'</td></tr>'; }).join('')+'</table></details>';
+  }
+  [['Survivor (record kept)', ev.survivor], ['New owner\'s account', ev.new_owner_account], ['CRM account', (p.type==='STALE'||p.type==='SOLD') ? ev.account : null]].forEach(function(x){
+    if(!x[1]) return; var a = x[1];
+    out += '<details class="sub"><summary>'+esc(x[0])+': '+esc(a.name)+'</summary><table class="cmp">'+
+      ['account_id','name','billing_street','billing_city','billing_state','billing_zip','care_type','parent_name','status','lifetime_revenue','outstanding_ar','note'].map(function(k){
+        var v = k==='account_id' ? acct(a[k]) : (k==='lifetime_revenue'||k==='outstanding_ar') ? money(a[k]) : linkIds(a[k]);
+        return '<tr><td class="f">'+k+'</td><td>'+v+'</td></tr>'; }).join('')+'</table></details>';
+  });
+  if(p.ops.length) out += plan(p);
+  if(p.status==='pending' || p.status==='failed'){
+    if(p.status==='failed') out += '<div class="callout c-warn">Last attempt failed: '+esc((p.result||{}).error)+'</div>';
+    out += '<div class="actions"><input type="text" id="n-'+p.fingerprint+'" placeholder="Reviewer note (optional)">'+
+      '<button class="btn btn-ok" onclick="decide(\''+p.fingerprint+'\',\'approve\')">Approve</button>'+
+      '<button class="btn btn-danger" onclick="decide(\''+p.fingerprint+'\',\'reject\')">Reject</button></div>';
+    out += editPanel(p);
+    if(p.type==='DUPLICATE' && p.status==='pending') out += '<div class="actions"><span class="meta" style="flex:1">Think this record should be the one we keep? Matching re-runs with it as the survivor; every resulting change still needs approval.</span>'+
+      '<button class="btn btn-ghost" onclick="keep(\''+p.fingerprint+'\')">Keep this record instead</button></div>';
+  } else if(p.status==='queued'){
+    out += '<div class="meta" style="margin-top:8px">Approved '+esc(p.decided_at)+(p.reviewer_note?' · '+esc(p.reviewer_note):'')+' · not written anywhere yet.</div>'+
+      '<div class="actions"><button class="btn btn-ghost" onclick="unqueue(\''+p.fingerprint+'\')">Move back to Review</button></div>';
+  } else if(p.status==='exported' || p.status==='uploaded'){
+    var rx = p.result || {};
+    out += '<div class="meta" style="margin-top:8px">'+(p.status==='exported' ? 'Exported in batch #'+esc(rx.export_batch)+', waiting for the Salesforce admin to load it.' : 'Uploaded to Salesforce in batch #'+esc(rx.export_batch)+(rx.uploaded_at?' · marked '+esc(rx.uploaded_at):'')+(rx.uploaded_by?' by '+esc(rx.uploaded_by):'')+'.')+
+      (rx.file ? ' <a target="_blank" href="'+esc(rx.file)+'">file ↗</a>' : '')+(p.reviewer_note?' · '+esc(p.reviewer_note):'')+'</div>';
+  } else if(p.status==='approved' || p.status==='rejected' || p.status==='undone'){
+    var res = p.result || {}, refs = res.refs || {};
+    var made = Object.keys(refs).map(function(k){ return k==='contact' ? 'new contact '+esc(refs[k]) : 'new account '+acct(refs[k]); }).join(', ');
+    out += '<div class="meta" style="margin-top:8px">'+esc(p.status.toUpperCase())+' '+esc(p.decided_at)+(made?' · '+made:'')+(p.reviewer_note?' · note: '+esc(p.reviewer_note):'')+'</div>';
+    if(p.status==='rejected') out += '<div class="actions"><button class="btn btn-ghost" onclick="call(\'reopen\', [\''+p.fingerprint+'\'], \'Reopening…\')">Reopen (back to Review)</button></div>';
+    if(p.status==='approved' && res.journal && res.journal.length){
+      var created = res.journal.filter(function(j){ return j.created; }).length;
+      out += '<div class="actions"><input type="text" id="u-'+p.fingerprint+'" placeholder="Why undo? (optional)"><button class="btn btn-danger" onclick="undo(\''+p.fingerprint+'\')">Undo this approval</button></div>'+
+        '<div class="meta">Field changes go back to their previous values.'+(created ? ' '+created+' record(s) it created can\'t be deleted (the API has no delete), so they are set Inactive with a note.' : '')+'</div>';
+    }
+  }
+  return out + '</div>';
+}
+
+function plan(p){
+  var before = {}; (p.guards||[]).forEach(function(g){ var id = g.account_id || g.contact_id; before[id] = Object.assign(before[id]||{}, g.expect); });
+  var a = (p.evidence||{}).account; if(a) before[a.account_id] = Object.assign({}, a, before[a.account_id]||{});
+  var names = {}; ((p.evidence||{}).crm_contacts||[]).forEach(function(c){ names[c.contact_id] = c.name; });
+  var steps = p.ops.map(function(op, i){
+    var f = op.fields;
+    if(op.op==='create') return '<div class="step"><span class="k">'+(i+1)+' · CREATE ACCOUNT</span><b>'+esc(f.name)+'</b> <span class="meta">'+esc([f.billing_street,f.billing_city,f.billing_state,f.billing_zip].join(', '))+' · '+esc(f.care_type)+' · under '+esc(OP())+'</span>'+(f.note?'<br>&nbsp;&nbsp;note: "'+linkIds(f.note)+'"':'')+'</div>';
+    if(op.op==='create_contact') return '<div class="step"><span class="k">'+(i+1)+' · ADD CONTACT</span><b>'+esc(f.name)+'</b>, '+esc(f.title)+' on '+(f.account_id==='$new'?'the new account':acct(f.account_id))+'</div>';
+    var id = op.account_id || op.contact_id, b = before[id] || {};
+    var who = op.op==='patch' ? acct(id) : 'contact '+esc(names[id]||id);
+    return '<div class="step"><span class="k">'+(i+1)+' · UPDATE</span>'+who+'<br>'+Object.keys(f).map(function(k){
+      var nv = f[k]==='$new' ? '<i>id of the new account</i>' : (['successor_account','duplicate_of_account','parent_id','account_id'].indexOf(k)>=0 ? acct(f[k]) : '<code>'+esc(f[k])+'</code>');
+      return '&nbsp;&nbsp;'+esc(k)+': <code>'+(b[k]!==undefined&&b[k]!==null&&b[k]!==''?esc(b[k]):'∅')+'</code> → '+nv; }).join('<br>')+
+      (op.note_add ? (Object.keys(f).length?'<br>':'')+'&nbsp;&nbsp;note: <i>adds</i> "'+linkIds(op.note_add)+'"' : '')+'</div>';
+  });
+  return '<div class="plan"><div class="meta" style="margin-bottom:4px">When applied, these writes run in order:</div>'+steps.join('')+'</div>';
+}
+
+function editPanel(p){
+  var rows = [];
+  p.ops.forEach(function(op, i){
+    (S.editable[op.op]||[]).forEach(function(f){
+      if(!(f in op.fields)) return;
+      var v = op.fields[f], id = 'e-'+p.fingerprint+'-'+i+'-'+f, input;
+      if(f==='status') input = '<select id="'+id+'">'+S.statuses.map(function(o){ return '<option '+(o===v?'selected':'')+'>'+esc(o)+'</option>'; }).join('')+'</select>';
+      else if(f==='care_type') input = '<select id="'+id+'">'+S.careTypes.map(function(o){ return '<option '+(o===v?'selected':'')+'>'+esc(o)+'</option>'; }).join('')+'</select>';
+      else input = '<input type="text" id="'+id+'" value="'+esc(v)+'">';
+      rows.push('<label>Step '+(i+1)+' · '+esc(f)+'</label>'+input);
+    });
+  });
+  if(!rows.length) return '';
+  return '<details class="sub"><summary>Edit before approving</summary><div class="editgrid">'+rows.join('')+'</div>'+
+    '<div class="meta">Parent, duplicate and CHOW links aren\'t editable: they\'re what the billing SOP protects.</div>'+
+    '<div class="actions"><button class="btn btn-ok" onclick="decide(\''+p.fingerprint+'\',\'approve\',true)">Approve with my edits</button></div></details>';
+}
+
+// ---------- Sales summary: CRM changes translated into rep actions ----------
+var SALES_GROUPS = [
+  {types:['CHOW','REPARENT'], title:'Changed parent company: route through corporate',
+   action:'These now belong to {OP}. Contracts may need corporate sign-off, so coordinate with the {OP} corporate office{HQ} instead of going facility-only.'},
+  {types:['SOLD'], title:'Change of ownership (sold): re-qualify',
+   action:'New owner means a new decision-maker. Re-qualify the account and check whether the buyer already has a relationship with us.'},
+  {types:['CREATE'], title:'New facilities: warm intro available',
+   action:'Net-new locations under an existing corporate relationship ({OP}). Ask your {OP} contacts for an introduction.'},
+  {types:['CONTACT'], title:'New contacts: re-introduce your team',
+   action:'Your previous contact may have moved on. Reach out to the new one.'},
+  {types:['STALE'], title:'Verify before your next outreach',
+   action:"No longer on {OP}'s website and no buyer found yet. Confirm who runs it before you call."}];
+function T(s){ var hq = S && S.operator && S.operator.hq; return String(s).replace(/\{OP\}/g, OP()).replace(/\{HQ\}/g, hq ? ' ('+hq+')' : ''); }
+function facility(p){ var ev = p.evidence||{}; return (ev.location && ev.location.name) || (ev.account && ev.account.name) || p.title; }
+function salesDetail(p){
+  var ev = p.evidence||{}, a = ev.account||{}, loc = ev.location||{};
+  if(p.type==='CHOW') return 'Moved from '+(a.parent_name||'another operator').replace(' (Parent Account)','')+' to '+OP()+' (open balance '+money(a.outstanding_ar)+' stays on the old account)';
+  if(p.type==='REPARENT') return 'Was filed under '+(a.parent_name||'no parent').replace(' (Parent Account)','')+', now under '+OP();
+  if(p.type==='SOLD'){ var o = ev.new_owner_account||{}; return 'Now owned by '+String(o.parent_name||'another operator').replace(' (Parent Account)','')+' ('+(o.name||'')+')'; }
+  if(p.type==='CREATE') return (loc.city||'')+', '+(loc.state||'')+(loc.administrator?' · administrator '+loc.administrator:'');
+  if(p.type==='CONTACT') return (ev.website_administrator||'')+(ev.replaced?' (replaces '+ev.replaced.join(', ')+')':'');
+  if(p.type==='STALE') return [a.billing_city,a.billing_state].filter(String).join(', ');
+  return '';
+}
+function guideView(){
+  function sec(title, body){ return '<div class="panel"><h3 style="margin-top:0">'+title+'</h3>'+body+'</div>'; }
+  function dl(rows){ return '<table class="cmp"><tbody>'+rows.map(function(r){ return '<tr><td style="width:190px"><b>'+r[0]+'</b></td><td>'+r[1]+'</td></tr>'; }).join('')+'</tbody></table>'; }
+  var out = '<div class="panel"><h2 style="margin:0 0 4px">Guide &amp; SOP</h2><span class="meta">What every label means and the rules the tool follows. Nothing on this page changes data.</span></div>';
+  out += sec('How a run works', '<ol style="margin:0;padding-left:20px;line-height:1.7">'+
+    '<li><b>Scrape</b>: read every location from the operator\'s website directory (all pages) plus any linked from the homepage, and check the count against the site\'s own claim.</li>'+
+    '<li><b>Match</b>: compare each community to every CRM account by address + ZIP, name, phone, and city.</li>'+
+    '<li><b>Propose</b>: turn each difference into a proposed change with its evidence. Nothing is written yet.</li>'+
+    '<li><b>Review</b>: a person approves, edits, or rejects each one. Approving does not write anything.</li>'+
+    '<li><b>Apply</b>: from the Approved tab, either <b>push to the CRM</b> or <b>export a Salesforce upload file</b> for the admin.</li>'+
+    '<li><b>Log</b>: every push, export, and upload confirmation goes to the Change log. Pushed changes can be undone.</li></ol>');
+  out += sec('Safe vs. needs judgment', dl([
+    ['Safe', 'A clear-cut change: strong match, no warnings, and (for new facilities) no similar-looking record already in the CRM. These can be bulk-approved with <b>Select all safe</b>.'],
+    ['Needs judgment', 'Anything ambiguous: a warning on the card (e.g. a PO Box instead of a street address), a low-confidence match, or a possible look-alike record. Read the card before approving. Each card says why.'],
+    ['Suggested', 'Every open card shows what the tool would do (Approve, Reject, or Your call) and why, in one line. It is a suggestion; a person still decides.'],
+    ['Go with suggestions', 'For the selected changes: approves the ones the tool suggests approving, rejects the ones it suggests rejecting (its reason becomes the note), and leaves Your call items in Review. You confirm first.'],
+    ['Select all safe', 'Ticks only the safe changes.'],
+    ['Select all', 'Ticks every pending change, including judgment items, after a confirmation.'],
+    ['Same checks either way', 'Bulk or one-by-one, each approval re-checks the CRM record and the billing SOP at the moment it is written. If a check fails, that one item stops and stays in Review.']]));
+  out += sec('Change types', dl(S.order.filter(function(t){ return HELP[t]; }).map(function(t){ return [LABEL[t]||t, HELP[t]]; })));
+  out += sec('Tabs', dl([
+    ['Review', 'Proposed changes waiting for a decision.'],
+    ['Approved', 'Changes approved but not applied yet. Push them to the CRM, or export them as a Salesforce upload file. Also lists every upload batch and whether it was loaded.'],
+    ['Decided', 'History: pushed, exported, uploaded, rejected, or undone. A rejection can be reopened back to Review.'],
+    ['Confirmed', 'Locations on the website that already match the CRM (parent, name, address, care type, administrator). Nothing to do; shown so you can see every community was checked.'],
+    ['Sales summary', 'What changed, in sales terms: who to route through corporate, who to re-qualify, warm intros.'],
+    ['Change log', 'Every write, who approved it, and when. Undos are logged too.'],
+    ['Parent companies', 'Every parent company touched by this sync, as a card: what it gains, loses, and what was cleaned up, so a move from one company to another shows on both sides.'],
+    ['Operator websites', 'The live operator plus other operators\' websites mapped for future syncs (not switched on).'],
+    ['Search bar', 'Find any CRM account and see its proposals and change history.']]));
+  out += sec('CRM rules (SOP)', dl([
+    ['Billing hold (CHOW)', 'If an account needs a new parent <b>and</b> has lifetime revenue &gt; 0 <b>and</b> money still owed: do <b>not</b> re-parent it. Leave it exactly as is, create a new account under the correct parent, and link the old one to the new one (successor_account). Otherwise re-parent directly. Enforced again at write time, so it can\'t be bypassed.'],
+    ['No merge, no delete', 'Records are never merged or deleted. Duplicates are marked Inactive and point to the record we keep (duplicate_of_account).'],
+    ['Which duplicate is kept', 'In order: has billing history, already under the right parent, phone matches, exact address, closest name, Active. A reviewer can override with "Keep this record instead".'],
+    ['Not on the website anymore', 'Flagged Needs Review with a note, never guessed as closed or sold.'],
+    ['Contacts', 'Staff listed on the website are added as contacts with their role (e.g. the administrator; other roles follow the same rule). A replaced contact is deactivated, not renamed or deleted. Old accounts in an ownership change keep their contacts.'],
+    ['Care type', 'Website wording is mapped to CRM values: Short-Term Rehab &amp; Nursing → Skilled Nursing, Memory Support → Memory Care, Assisted Living → Assisted Living.']]));
+  out += sec('Guardrails', dl([
+    ['Nothing writes without approval', 'Check for changes only finds and proposes. A person approves every change.'],
+    ['Approve and apply are separate', 'Approving means the change is right. Applying (push or export) is a second, deliberate step, so one person can approve and an admin can deploy.'],
+    ['Export audit trail', 'Every export is a numbered batch with its file. Each field is logged as exported; marking the batch uploaded records who and when.'],
+    ['Practice mode', 'Approvals change a throwaway copy of the CRM until you switch to LIVE.'],
+    ['Record-changed check', 'Before each write, the tool confirms the CRM record hasn\'t changed since it looked. If it has, the write stops.'],
+    ['Undo', 'Every approved change can be reversed from the Decided tab; the undo is logged.'],
+    ['Safe re-runs', 'Each proposal has a fingerprint. Re-running never re-proposes something already approved or rejected, and proposals the website made out of date are retired automatically (kept in the data sheet for the record).'],
+    ['One run at a time', 'A lock stops a scheduled run and a manual run from overlapping.'],
+    ['Daily schedule', 'Optional daily check for changes (button in the header). It only creates proposals; it never approves.']]));
+  out += sec('Words you\'ll see', dl([
+    ['CHOW', 'Change of ownership: the facility moved to a new operator.'],
+    ['Parent', 'The company that owns or operates the facility (e.g. '+esc(OP())+').'],
+    ['Survivor', 'The duplicate record we keep.'],
+    ['Evidence', 'The website and CRM data side by side that led to the proposal.'],
+    ['Fingerprint', 'A unique ID for a proposed change, so re-runs don\'t repeat decisions.'],
+    ['Push', 'Write approved changes directly to the CRM.'],
+    ['Export / batch', 'A Salesforce Data Loader file of approved changes, numbered so its upload can be tracked.']]));
+  return out;
+}
+
+function salesView(){
+  var approved = byStatus(['queued','approved','exported','uploaded']), basis = approved.length ? approved : byStatus(['pending','failed']);
+  var proposed = !approved.length;
+  var out = '<div class="panel"><b>Sales summary</b> <span class="meta">· what changed in the '+esc(OP())+' book, translated into what a rep should do. '+
+    (proposed ? 'Nothing approved yet, so this shows the <b>proposed</b> changes.' : 'Based on '+approved.length+' approved changes.')+'</span></div>';
+  var text = OP()+' account update'+(proposed?' (proposed, pending review)':'')+'\n';
+  SALES_GROUPS.forEach(function(g){
+    var items = basis.filter(function(p){ return g.types.indexOf(p.type) >= 0; });
+    if(!items.length) return;
+    out += '<div class="panel"><div style="display:flex;align-items:baseline;gap:10px"><h3 style="margin:0;font-size:16px;color:var(--maroon)">'+esc(g.title)+'</h3><span class="meta">'+items.length+' account'+(items.length>1?'s':'')+'</span></div>'+
+      '<div class="summary" style="margin:8px 0">'+esc(T(g.action))+'</div><table class="list" style="margin-top:6px"><tr><th style="width:36%">Facility</th><th>What changed</th></tr>'+
+      items.map(function(p){ return '<tr><td><b>'+esc(facility(p))+'</b></td><td>'+esc(salesDetail(p))+'</td></tr>'; }).join('')+'</table></div>';
+    text += '\n' + g.title + ' (' + items.length + ')\n' + T(g.action) + '\n' + items.map(function(p){ return '• ' + facility(p) + ': ' + salesDetail(p); }).join('\n') + '\n';
+  });
+  var hygiene = basis.filter(function(p){ return p.type==='DUPLICATE' || p.type==='UPDATE'; }).length;
+  if(hygiene){ out += '<div class="panel meta">Plus '+hygiene+' data clean-up fixes (duplicate records retired, names and addresses corrected). No sales action needed.</div>'; text += '\nPlus '+hygiene+' data clean-up fixes (duplicates, names/addresses). No action needed.\n'; }
+  out += '<div class="panel"><div style="display:flex;gap:10px;align-items:center;margin-bottom:8px"><b>Share with the team</b><button class="btn btn-primary" onclick="copySales()">Copy for Slack / email</button></div>'+
+    '<textarea id="salesText" readonly style="width:100%;height:180px;border:1px solid var(--line);border-radius:10px;padding:10px;font:12.5px var(--font);color:var(--maroon);background:#FFFDF6">'+esc(text)+'</textarea></div>';
+  return out;
+}
+function copySales(){ var t = document.getElementById('salesText'); t.focus(); t.select(); var ok = false; try { ok = document.execCommand('copy'); } catch(e){} toast(ok ? 'Copied. Paste it into Slack or an email.' : 'Text selected. Press Cmd+C to copy.'); }
+
+function go(v){ VIEW = v; if(v==='accounts' && !ACCTS) loadAccounts(); if(v==='history' && !HIST) loadHistory(); if(v==='websites' && !SRCS) loadSources(); render(); window.scrollTo(0,0); }
+function loadAccounts(){ google.script.run.withSuccessHandler(function(r){ ACCTS = r.accounts || []; if(!r.ok) toast(r.message, true); if(!HIST) loadHistory(); else render(); }).getAccounts(); }
+function loadHistory(){ google.script.run.withSuccessHandler(function(r){ HIST = r || []; render(); }).getHistory(300); }
+function loadSources(){ google.script.run.withSuccessHandler(function(r){ SRCS = r || []; render(); }).getSources(); }
+function searchAccounts(q){ Q = q; OPENACCT = null; if(VIEW !== 'accounts') go('accounts'); else render(); var el = document.getElementById('search'); }
+function setFilter(f){ AFILTER = f; render(); }
+function toggleAcct(id){ OPENACCT = OPENACCT === id ? null : id; render(); }
+
+function accountsView(){
+  if(!ACCTS) return '<div class="empty">Loading accounts…</div>';
+  var bhId = (ACCTS.filter(function(a){ return a.name === (S.operator||{}).parent; })[0]||{}).account_id;
+  var touched = {}; (HIST||[]).forEach(function(h){ touched[h['Record ID']] = true; });
+  var f = {all:function(){return true;}, underop:function(a){ return a.parent_id===bhId; }, review:function(a){ return a.status==='Needs Review'; },
+    changed:function(a){ return touched[a.account_id]; }, parents:function(a){ return a.is_parent; }};
+  var q = Q.trim().toLowerCase();
+  var list = ACCTS.filter(f[AFILTER]).filter(function(a){
+    return !q || [a.name,a.account_id,a.parent_name,a.billing_city,a.billing_state,a.billing_street].join(' ').toLowerCase().indexOf(q) >= 0; })
+    .sort(function(a,b){ return a.name < b.name ? -1 : 1; });
+  var out = '<div class="filters">' + [['all','All ('+ACCTS.length+')'],['underop','Under '+esc(OP())],['review','Needs Review'],['changed','Changed by sync'],['parents','Parent companies']].map(function(x){
+    return '<button class="'+(AFILTER===x[0]?'on':'')+'" onclick="setFilter(\''+x[0]+'\')">'+x[1]+'</button>'; }).join('') +
+    '<span class="meta" style="align-self:center">'+list.length+' shown'+(q?' for "'+esc(Q)+'"':'')+' · '+(S.mode==='practice'?'practice copy':'real CRM')+'</span></div>';
+  out += '<table class="list"><tr><th>Account</th><th>Parent</th><th>Status</th><th>Location</th><th>Care type</th><th>Revenue / AR</th><th>Contacts</th></tr>';
+  list.slice(0, 200).forEach(function(a){
+    var st = String(a.status||'').split(' ')[0];
+    out += '<tr class="row '+(OPENACCT===a.account_id?'open':'')+'" onclick="toggleAcct(\''+a.account_id+'\')"><td><b>'+esc(a.name)+'</b><div class="meta mono">'+esc(a.account_id)+'</div></td><td>'+esc(a.parent_name||'—')+'</td>'+
+      '<td><span class="pill p-'+esc(st)+'">'+esc(a.status)+'</span></td><td>'+esc([a.billing_city,a.billing_state].filter(String).join(', '))+'</td><td>'+esc(a.care_type)+'</td>'+
+      '<td>'+money(a.lifetime_revenue)+' / '+money(a.outstanding_ar)+'</td><td>'+a.contacts.length+'</td></tr>';
+    if(OPENACCT === a.account_id) out += '<tr><td colspan="7">'+accountDetail(a)+'</td></tr>';
+  });
+  return out + '</table>';
+}
+function accountDetail(a){
+  var props = (S.proposals||[]).filter(function(p){ return p.account_id === a.account_id || JSON.stringify(p.ops).indexOf(a.account_id) >= 0; });
+  var hist = (HIST||[]).filter(function(h){ return h['Record ID'] === a.account_id; });
+  var kv = ['billing_street','billing_city','billing_state','billing_zip','phone','care_type','successor_account','duplicate_of_account','updated_at'].map(function(k){
+    return '<span>'+k+'</span><span>'+(k==='successor_account'||k==='duplicate_of_account' ? acct(a[k]) : esc(a[k]))+'</span>'; }).join('');
+  return '<div class="detail"><div><h4>Account</h4><div class="kv">'+kv+'</div>'+(a.note?'<h4 style="margin-top:12px">Note</h4><div class="meta" style="white-space:pre-wrap">'+linkIds(a.note)+'</div>':'')+
+    '<h4 style="margin-top:12px">Contacts</h4>'+(a.contacts.length ? a.contacts.map(function(c){ return '<div>'+esc(c.name)+' <span class="meta">· '+esc(c.title)+(c.is_active?'':' · inactive')+'</span></div>'; }).join('') : '<div class="meta">None</div>')+'</div>'+
+    '<div><h4>Sync proposals</h4>'+(props.length ? props.map(function(p){ return '<div style="margin-bottom:4px">'+tag(p.type)+' '+esc(p.title)+' <span class="meta">· '+esc(p.status)+'</span></div>'; }).join('') : '<div class="meta">None</div>')+
+    '<h4 style="margin-top:12px">Change history</h4>'+(hist.length ? hist.map(function(h){ return '<div class="meta">'+esc(h['Logged at'])+' · '+esc(h.Action)+' · <b>'+esc(h.Field)+'</b>: '+esc(h.Before||'∅')+' → '+esc(h.After)+'</div>'; }).join('') : '<div class="meta">No changes from the sync</div>')+'</div></div>';
+}
+
+function historyView(){
+  if(!HIST) return '<div class="empty">Loading change log…</div>';
+  var out = '';
+  if(!HIST.length) return out + '<div class="empty">No changes yet. Every approved change is logged here, field by field.</div>';
+  out += '<table class="list"><tr><th>When</th><th>Action</th><th>Record</th><th>Field</th><th>Before</th><th>After</th><th>Change</th><th>File / batch</th></tr>' + HIST.map(function(h){
+    return '<tr><td class="meta">'+esc(h['Logged at'])+'</td><td><span class="pill">'+esc(h.Action)+'</span></td><td>'+esc(h['Record name'])+'<div class="meta mono">'+esc(h.Object)+' '+esc(h['Record ID'])+'</div></td>'+
+      '<td><b>'+esc(h.Field)+'</b></td><td class="meta">'+linkIds(h.Before||'∅')+'</td><td>'+linkIds(h.After)+'</td><td class="meta">'+esc(h.Proposal)+'</td><td>'+(/^https?:/.test(h['Exported to']||'')?'<a target="_blank" href="'+esc(h['Exported to'])+'">file ↗</a>':(h['Exported to']?esc(h['Exported to']):'<span class="meta">—</span>'))+'</td></tr>'; }).join('') + '</table>';
+  return out;
+}
+
+var STATUS_LABEL = {queued:'APPROVED · NOT PUSHED', approved:'PUSHED TO CRM', exported:'EXPORTED', uploaded:'UPLOADED TO SALESFORCE', rejected:'REJECTED', undone:'UNDONE', failed:'STOPPED'};
+function approvedView(items){
+  var n = items.length, live = S.mode !== 'practice';
+  var out = '<div class="panel"><b>Approved, not yet applied</b> <span class="meta">· approving and applying are separate steps. Choose how these '+n+' change(s) leave the tool:</span>'+
+    '<div class="two-way">'+
+      '<div class="way"><b>Push to CRM</b><span class="meta">Writes them now to '+(live?'the <b>real CRM</b>':'the practice copy')+'. Each one re-checks the record and the billing SOP as it writes; anything stopped goes back to Review with the reason. Undo is available afterwards.</span>'+
+        '<button class="btn btn-ok" '+(n?'':'disabled')+' onclick="pushAll()">Push '+n+' to CRM</button></div>'+
+      '<div class="way"><b>Export for Salesforce</b><span class="meta">Builds a Data Loader file (inserts, then updates) for the Salesforce admin. Nothing is written by this tool. The changes become a numbered batch; mark it uploaded once it\'s loaded.</span>'+
+        '<button class="btn btn-primary" '+(n?'':'disabled')+' onclick="exportAll()">Export '+n+' as upload file</button></div>'+
+    '</div></div>';
+  out += exportsList();
+  out += n ? items.map(card).join('') : '<div class="empty">Nothing approved and waiting. Approve changes in Review and they land here.</div>';
+  return out;
+}
+function exportsList(){
+  var ex = S.exports || [];
+  if(!ex.length) return '';
+  return '<div class="panel"><b>Upload batches</b> <span class="meta">· every export, and whether the admin has loaded it. Marking a batch uploaded records who and when, on the batch, its changes, and the Change log.</span>'+
+    '<table class="list" style="margin-top:8px"><tr><th>Batch</th><th>Exported</th><th>Changes</th><th>File</th><th>Status</th><th></th></tr>'+
+    ex.map(function(b){
+      var num = String(b.Batch).replace('#','');
+      var done = b.Status === 'Uploaded';
+      return '<tr><td><b>'+esc(b.Batch)+'</b><div class="meta">'+esc(b.Mode)+'</div></td><td class="meta">'+esc(b['Created at'])+'</td><td>'+esc(b.Changes)+'</td>'+
+        '<td><a target="_blank" href="'+esc(b.File)+'">open ↗</a></td>'+
+        '<td>'+(done ? '<span class="badge-status s-uploaded">UPLOADED</span><div class="meta">'+esc(b['Uploaded at'])+' · '+esc(b['Uploaded by'])+(b.Note?' · '+esc(b.Note):'')+'</div>' : '<span class="badge-status s-exported">WAITING FOR UPLOAD</span>')+'</td>'+
+        '<td>'+(done ? '' : '<label class="sel"><input type="checkbox" onchange="if(this.checked) markUp('+num+', this)"> Mark as uploaded</label>')+'</td></tr>';
+    }).join('')+'</table></div>';
+}
+function pushAll(){
+  var n = byStatus(['queued']).length; if(!n) return;
+  if(!confirm('Push '+n+' approved change(s) to '+(S.mode==='practice'?'the PRACTICE copy':'the REAL CRM')+'?')) return;
+  call('pushQueued', [[]], 'Writing '+n+' change(s)…');
+}
+function exportAll(){
+  var n = byStatus(['queued']).length; if(!n) return;
+  if(!confirm('Export '+n+' approved change(s) as a Salesforce upload file? They will not be written by this tool.')) return;
+  call('exportQueued', [[]], 'Building the upload file…', function(r){ load(); });
+}
+function markUp(num, box){
+  var note = prompt('Batch #'+num+' was loaded into Salesforce. Add a note (optional), e.g. "Loaded by J. Smith, 0 errors":', '');
+  if(note === null){ box.checked = false; return; }
+  call('markUploaded', [num, note], 'Recording the upload…');
+}
+function unqueue(fp){ call('unqueue', [fp], 'Moving back to Review…'); }
+
+// Parent companies: every parent touched by the sync, so a move from X to Y shows on BOTH sides.
+var IMPACT_STATUS = {pending:'Proposed', failed:'Stopped', queued:'Approved', approved:'Pushed', exported:'Exported', uploaded:'Uploaded', rejected:'Rejected'};
+function parentImpact(){
+  var map = {}, me = (S.operator||{}).parent || '';
+  function add(parent, kind, p, text){
+    var k = pname(parent) || 'No parent company set';
+    var m = map[k] = map[k] || {gain:[], lose:[], fix:[]}; m[kind].push({p:p, text:text});
+  }
+  S.proposals.forEach(function(p){
+    if(!IMPACT_STATUS[p.status]) return;
+    var ev = p.evidence||{}, a = ev.account||{}, fac = facility(p), from = pname(a.parent_name) || 'no parent';
+    if(p.type==='CHOW'){ add(a.parent_name, 'lose', p, fac+' → '+OP()+' (change of ownership; old account kept for its '+money(a.outstanding_ar)+' open balance)'); add(me, 'gain', p, fac+' from '+from+' (new account, linked to the old one)'); }
+    else if(p.type==='REPARENT'){ add(a.parent_name, 'lose', p, fac+' → '+OP()+(a.parent_name ? ' (was filed here by mistake)' : ' (parent was blank; now filed under '+OP()+')')); add(me, 'gain', p, fac+' from '+from); }
+    else if(p.type==='SOLD'){ var np = (ev.new_owner_account||{}).parent_name; add(a.parent_name, 'lose', p, fac+' → '+pname(np)+' (change of ownership: sold)'); add(np, 'gain', p, fac+' from '+from+' (its account '+((ev.new_owner_account||{}).name||'')+' already exists; old one linked to it)'); }
+    else if(p.type==='CREATE') add(me, 'gain', p, fac+' (new facility, new account)');
+    else if(p.type==='DUPLICATE') add(a.parent_name, 'fix', p, (a.name||fac)+': duplicate record retired (same building as '+((ev.survivor||{}).name||'the kept record')+')');
+    else if(p.type==='UPDATE') add(a.parent_name, 'fix', p, fac+': name / address corrected');
+    else if(p.type==='CONTACT') add(a.parent_name || me, 'fix', p, fac+': contact updated');
+    else if(p.type==='STALE') add(a.parent_name, 'fix', p, fac+': not on website, flagged Needs Review');
+  });
+  return map;
+}
+function operatorsView(){
+  var map = parentImpact(), mine = pname((S.operator||{}).parent);
+  var names = Object.keys(map).sort(function(x, y){ return (y===mine) - (x===mine) || (x < y ? -1 : 1); });
+  function rows(list){ return list.map(function(it){ var st = it.p.status;
+    return '<div class="irow'+(st==='rejected'?' rej':'')+'"><span>'+esc(it.text)+'</span><span class="badge-status s-'+st+'">'+IMPACT_STATUS[st]+'</span></div>'; }).join(''); }
+  var out = '<div class="panel"><b>Parent companies</b> <span class="meta">· every parent company touched by this sync. A facility moving from one company to another shows on <b>both</b> sides: one loses it, the other gains it. Status shows where each change is (proposed, approved, pushed, exported, rejected).</span></div>';
+  if(!names.length) return out + '<div class="empty">No changes yet. Run Check for changes.</div>';
+  return out + '<div class="ops-grid">' + names.map(function(n){
+    var m = map[n];
+    return '<div class="opcard"><h3>'+esc(n)+(n===mine?'<span class="pill p-Live">Website checked</span>':'')+'</h3>'+
+      '<div class="meta">'+(n==='No parent company set' ? 'CRM accounts with the parent field empty · '+m.lose.length+' assigned · '+m.fix.length+' data fixes' : m.gain.length+' gaining · '+m.lose.length+' losing · '+m.fix.length+' data fixes')+'</div>'+
+      (m.gain.length ? '<div class="row2"><b>Gaining</b>'+rows(m.gain)+'</div>' : '')+
+      (m.lose.length ? '<div class="row2"><b>'+(n==='No parent company set'?'Now assigned a parent':'Losing')+'</b>'+rows(m.lose)+'</div>' : '')+
+      (m.fix.length ? '<div class="row2"><b>Data fixes</b>'+rows(m.fix)+'</div>' : '')+'</div>';
+  }).join('') + '</div>';
+}
+function websitesView(){
+  var out = '<div class="panel"><b>Operator websites</b> <span class="meta">· one card per parent company. The live operator is synced today; the others are mapped from their public websites to show how location pages differ and which scraping pattern each would need. Adding an operator is a config change, not new code.</span></div>';
+  if(!SRCS) return out + '<div class="empty">Loading operator websites…</div>';
+  return out + '<div class="ops-grid">' + SRCS.map(function(o){
+      return '<div class="opcard"><h3>'+esc(o.operator)+'<span class="pill p-'+esc(o.status)+'">'+esc(o.status === 'Live' ? 'Live' : 'Mapped · not active')+'</span></h3>'+
+        '<div class="meta"><a target="_blank" href="'+esc(o.website)+'">'+esc(o.website.replace(/^https?:\/\//,''))+'</a> · calls them <b>'+esc(o.term)+'</b></div>'+
+        '<div class="row2"><b>How locations are listed</b>'+esc(o.discovery)+'</div><div class="row2"><b>Facility pages</b>'+esc(o.detail)+'</div>'+
+        '<div class="row2"><b>Matching notes</b>'+esc(o.notes)+'</div></div>'; }).join('') + '</div>';
+}
+
+function find(fp){ return S.proposals.filter(function(p){ return p.fingerprint===fp; })[0]; }
+function decide(fp, d, withEdits){
+  var p = find(fp), note = (document.getElementById('n-'+fp)||{}).value || '', edits = [];
+  if(withEdits) p.ops.forEach(function(op, i){ (S.editable[op.op]||[]).forEach(function(f){
+    var el = document.getElementById('e-'+fp+'-'+i+'-'+f); if(el && String(el.value) !== String(op.fields[f])) edits.push([i, f, el.value]); }); });
+  delete SELECTED[fp];
+  call('decide', [fp, d, note, edits], 'Saving…');
+}
+function undo(fp){ if(!confirm('Undo this approval and restore the previous values in the CRM?')) return; call('undo', [fp, (document.getElementById('u-'+fp)||{}).value||''], 'Undoing…'); }
+function keep(fp){ if(!confirm('Keep this record instead? Matching will re-run for this facility.')) return; call('keepInstead', [fp], 'Re-planning this facility…'); }
+function resetPractice(){ if(!confirm('Reset the practice copy? It is re-copied from your real CRM (read-only) and all practice decisions are cleared.')) return; call('resetPracticeFromApp', [], 'Copying your CRM into the practice tabs…'); }
+function setMode(m){
+  if(m === 'live' && !confirm('Switch to LIVE? From now on, approvals write to your REAL CRM .')) return;
+  SELECTED = {}; call('setMode', [m], 'Switching…'); }
+function saveSetup(){ call('saveSettings', [{site:document.getElementById('site').value, operator:document.getElementById('opname').value, parent:document.getElementById('parent').value}], 'Saving…'); }
+function saveTok(){ var t = document.getElementById('tok').value; call('saveToken', [t], 'Checking the token with the CRM…'); }
+function toggleSchedule(){ var on = !S.scheduleOn; if(!confirm(on ? 'Turn on the daily schedule? It only creates proposals; nothing is written without approval.' : 'Turn off the daily schedule?')) return; call('setSchedule', [on], 'Saving…'); }
+function runPipeline(){ call('runPipelineFromApp', [], 'Checking for changes: reading the website and the CRM…'); }
+function toggle(fp, on){ if(on) SELECTED[fp]=true; else delete SELECTED[fp]; updateCount(); }
+// What the tool would do, and why, in one line. A suggestion only: a person still decides.
+function suggest(p){
+  var ev = p.evidence || {}, w = ev.warning || '', loc = ev.location || {};
+  if(ev.po_box) return {action:'Reject', why:'The CRM has a PO Box, which is most likely the deliberate billing address (invoices go there). The website shows the physical building. Same facility (phone and ZIP match), so the CRM isn\'t wrong: overwriting it could break invoicing.'};
+  if(/outstanding AR/.test(w)) return {action:'Your call', why:'This duplicate still has money owed. Check with billing before retiring it.'};
+  if(p.type === 'DUPLICATE'){
+    var a = ev.account || {}, s = ev.survivor || {};
+    if(a.care_type && s.care_type && a.care_type !== s.care_type)
+      return {action:'Reject', why:'Different care types at the same address ('+a.care_type+' vs '+s.care_type+') may be separate buildings on one campus.'};
+    if(/tie-break/.test(w)) return {action:'Approve', why:'Same address and care type, and the website lists one facility here. Which record is kept doesn\'t change the result, and nothing is deleted.'};
+  }
+  if(p.type === 'CREATE' && ev.near_misses && ev.near_misses.length){
+    var close = ev.near_misses.filter(function(n){ return n.zip && String(n.zip).slice(0,5) === String(loc.zip).slice(0,5); });
+    if(close.length) return {action:'Approve', why:'Different address from '+close[0].name+', but it is in the same ZIP. Approve, then have a rep confirm it isn\'t the same facility under a new owner.'};
+    var n0 = ev.near_misses[0];
+    return {action:'Approve', why:'Similar names exist, but none at this address. Closest: '+n0.name+(n0.city ? ' in '+n0.city+', '+n0.state : '')+' ('+n0.why_not+').'};
+  }
+  if(p.confidence === 'low') return {action:'Your call', why:'Weak match. Read the evidence before deciding.'};
+  if(p.safe) return {action:'Approve', why:'Clear-cut: strong match and no warnings.'};
+  return {action:'Your call', why:'Read the evidence before deciding.'};
+}
+function whyJudgment(p){
+  var ev = p.evidence || {};
+  if(ev.warning) return 'has a warning';
+  if(p.confidence === 'low') return 'low-confidence match';
+  if(p.type === 'CREATE' && ev.near_misses && ev.near_misses.length) return 'similar record already in CRM';
+  return 'review by hand';
+}
+function goWithSuggestions(){
+  var items = byStatus(['pending','failed']).filter(function(p){ return SELECTED[p.fingerprint] && p.ops.length; });
+  if(!items.length) return toast('Select some changes first (try Select all).', true);
+  var ap = [], rj = [], keep = [];
+  items.forEach(function(p){ var s = suggest(p);
+    if(s.action === 'Approve') ap.push([p.fingerprint, 'approve', '']);
+    else if(s.action === 'Reject') rj.push([p.fingerprint, 'reject', 'Suggested reject: '+s.why]);
+    else keep.push(p.title); });
+  var msg = 'Go with the suggestions for '+items.length+' selected change(s)?\n\n'+
+    '• Approve '+ap.length+' (they move to the Approved tab; nothing is written until you push)\n'+
+    '• Reject '+rj.length+(rj.length ? ': '+byStatus(['pending','failed']).filter(function(p){ return rj.some(function(x){ return x[0]===p.fingerprint; }); }).map(function(p){ return p.title; }).join('; ') : '')+'\n'+
+    '• Leave '+keep.length+' marked "Your call" in Review for you';
+  if(!confirm(msg)) return;
+  SELECTED = {}; call('bulkDecide', [ap.concat(rj)], 'Applying suggestions…');
+}
+function selectAll(){
+  var n = byStatus(['pending']).filter(function(p){ return p.ops && p.ops.length && !p.safe; }).length;
+  if(n && !confirm('Select every pending change, including '+n+' that need your judgment? Read those cards before you approve.')) return;
+  SELECTED = {}; byStatus(['pending']).forEach(function(p){ if(p.ops && p.ops.length) SELECTED[p.fingerprint]=true; }); render();
+}
+function selectSafe(){ SELECTED = {}; byStatus(['pending']).forEach(function(p){ if(p.safe) SELECTED[p.fingerprint]=true; }); render(); }
+function selectGroupAll(t){
+  var ps = byStatus(['pending']).filter(function(p){ return p.type===t && p.ops && p.ops.length; });
+  var j = ps.filter(function(p){ return !p.safe; }).length;
+  if(j && !confirm('Select all '+ps.length+' in this group, including '+j+' that need your judgment? Read those cards before you approve.')) return;
+  ps.forEach(function(p){ SELECTED[p.fingerprint]=true; }); render(); openGroup(t);
+}
+function selectGroup(t){ byStatus(['pending']).forEach(function(p){ if(p.safe && p.type===t) SELECTED[p.fingerprint]=true; }); render(); openGroup(t); }
+function openGroup(t){ OPEN[t] = true; var g = document.getElementById('g-'+t); if(g){ g.open = true; g.scrollIntoView({behavior:'smooth', block:'start'}); } }
+function updateCount(){ var n = Object.keys(SELECTED).length; var b = document.getElementById('goBtn'); if(b){ b.textContent = 'Approve selected ('+n+')'; b.disabled = !n; } var s = document.getElementById('sugBtn'); if(s){ s.textContent = 'Go with suggestions ('+n+')'; s.disabled = !n; } }
+function approveSelected(){
+  var fps = Object.keys(SELECTED); if(!fps.length) return;
+  if(!confirm('Approve '+fps.length+' change(s)? They move to the Approved tab. Nothing is written until you push or export.')) return;
+  SELECTED = {}; call('bulkApprove', [fps], 'Approving '+fps.length+' change(s)…');
+}
+load();
+</script>
+</body>
+</html>

@@ -1,0 +1,336 @@
+{
+  "title": "Daily Brief - Alex - Friday, October 9, 2026",
+  "summary": "Daily Brief, hosted by Danielle. 4 meetings, a 346-word script, runtime 2 minutes 21 seconds in the Mia voice. Sample data: every name, company and meeting is made up.",
+  "facts": [
+    [
+      "Audio",
+      "alex-brief-2026-10-09.mp3 (2 min 21 sec). ElevenLabs flow: <flow link>"
+    ],
+    [
+      "For",
+      "Alex (alex@example.com); delivered to the same address"
+    ],
+    [
+      "Email",
+      "Subject \"Calendar Podcast - Fri, Oct 9\". The delivery result is in Make's reply."
+    ],
+    [
+      "Day source",
+      "Briefly report in Outlook (Microsoft 365 connector)"
+    ],
+    [
+      "Briefly sources",
+      "Outlook, Salesforce"
+    ],
+    [
+      "Report",
+      "CEO · Daily Meeting Report · Friday, October 9 · 4 meeting(s), received 7:06 AM"
+    ],
+    [
+      "Status",
+      "Final"
+    ]
+  ],
+  "overview": "The day centres on a customer renewal with Brightwave and a fourth-quarter pipeline review, with an operations sync in the morning and a partner check-in with Northgate Labs in the afternoon.",
+  "meetings": [
+    {
+      "title": "Weekly Ops Sync",
+      "category": "Internal · Check-in",
+      "facts": [
+        [
+          "Time",
+          "9:00 AM – 9:30 AM ET (30 min)"
+        ],
+        [
+          "Where",
+          "Online (Teams)"
+        ],
+        [
+          "Organizer",
+          "Priya Shah"
+        ],
+        [
+          "Attendees",
+          "Priya Shah, Omar Haddad, Lee Park"
+        ],
+        [
+          "Relationship",
+          "Internal"
+        ],
+        [
+          "Account",
+          "No account assigned"
+        ],
+        [
+          "Meeting type",
+          "Check-in"
+        ],
+        [
+          "Category",
+          "Internal · Check-in"
+        ],
+        [
+          "Category check",
+          "OK"
+        ]
+      ],
+      "prior": [
+        "None found"
+      ],
+      "open": [
+        "None"
+      ],
+      "tp": [
+        "Review the open support tickets older than a week.",
+        "Confirm the date for the next product release."
+      ],
+      "q": [
+        "Is anything blocking the release?"
+      ],
+      "r": [
+        "Weekend on-call coverage is thin."
+      ],
+      "ai": ""
+    },
+    {
+      "title": "Brightwave Renewal Review",
+      "category": "Customer · Proposal",
+      "facts": [
+        [
+          "Time",
+          "10:00 AM – 10:30 AM ET (30 min)"
+        ],
+        [
+          "Where",
+          "Online (Zoom)"
+        ],
+        [
+          "Organizer",
+          "Jamie Grant (Brightwave)"
+        ],
+        [
+          "Attendees",
+          "Jamie Grant, Ben Ortiz"
+        ],
+        [
+          "Relationship",
+          "Customer"
+        ],
+        [
+          "Account",
+          "Brightwave (confirmed)"
+        ],
+        [
+          "Meeting type",
+          "Proposal"
+        ],
+        [
+          "Category",
+          "Customer · Proposal"
+        ],
+        [
+          "Category check",
+          "OK"
+        ]
+      ],
+      "prior": [
+        "Thu, Oct 1: Brightwave asked for updated pricing on a three-year term. (used on air)"
+      ],
+      "open": [
+        "Send the revised three-year quote (Ben)."
+      ],
+      "tp": [
+        "Walk through the three-year pricing.",
+        "Agree the renewal date and the paperwork steps."
+      ],
+      "q": [
+        "Who signs on Brightwave's side?"
+      ],
+      "r": [
+        "A budget freeze could push the signature into next quarter."
+      ],
+      "ai": "Executive Summary: Brightwave has renewed twice and (cut off in the report)",
+      "agenda": {
+        "name": "Renewal review",
+        "fields": [
+          [
+            "Primary owner",
+            "Ben Ortiz"
+          ],
+          [
+            "Frequency",
+            "One-off, 30 minutes"
+          ]
+        ],
+        "outcome": "A signed renewal date and a named signer."
+      }
+    },
+    {
+      "title": "Q4 Pipeline Review",
+      "category": "Internal · Check-in",
+      "facts": [
+        [
+          "Time",
+          "11:00 AM – 12:00 PM ET (60 min)"
+        ],
+        [
+          "Where",
+          "Online (Teams)"
+        ],
+        [
+          "Organizer",
+          "Ben Ortiz"
+        ],
+        [
+          "Attendees",
+          "Ben Ortiz, Marco Ruiz, Dana Cole, Nina Shah"
+        ],
+        [
+          "Relationship",
+          "Internal"
+        ],
+        [
+          "Account",
+          "No account assigned"
+        ],
+        [
+          "Meeting type",
+          "Check-in"
+        ],
+        [
+          "Category",
+          "Internal · Check-in"
+        ],
+        [
+          "Category check",
+          "OK"
+        ]
+      ],
+      "prior": [
+        "None found"
+      ],
+      "open": [
+        "None"
+      ],
+      "tp": [
+        "Forecast against target for the quarter.",
+        "Deals that haven't moved in two weeks."
+      ],
+      "q": [
+        "Which stalled deals need you to step in?"
+      ],
+      "r": [
+        "Two large deals depend on proofs of concept that may slip."
+      ],
+      "ai": ""
+    },
+    {
+      "title": "Northgate Labs Partner Check-in",
+      "category": "Partner · Check-in",
+      "facts": [
+        [
+          "Time",
+          "2:00 PM – 2:30 PM ET (30 min)"
+        ],
+        [
+          "Where",
+          "Online (Teams)"
+        ],
+        [
+          "Organizer",
+          "Sam Lee"
+        ],
+        [
+          "Attendees",
+          "Sam Lee, Ravi Desai (Northgate Labs), Marco Ruiz"
+        ],
+        [
+          "Relationship",
+          "Partner"
+        ],
+        [
+          "Account",
+          "Northgate Labs (confirmed)"
+        ],
+        [
+          "Meeting type",
+          "Check-in"
+        ],
+        [
+          "Category",
+          "Partner · Check-in"
+        ],
+        [
+          "Category check",
+          "OK"
+        ]
+      ],
+      "prior": [
+        "No prior meeting recaps found for this account."
+      ],
+      "open": [
+        "None"
+      ],
+      "tp": [
+        "Delivery timelines for the next two sprints.",
+        "Team capacity through December."
+      ],
+      "q": [
+        "Are any blockers holding up sprint milestones?"
+      ],
+      "r": [],
+      "ai": ""
+    }
+  ],
+  "by_category": [
+    [
+      "Internal · Check-in",
+      90,
+      "60%"
+    ],
+    [
+      "Customer · Proposal",
+      30,
+      "20%"
+    ],
+    [
+      "Partner · Check-in",
+      30,
+      "20%"
+    ]
+  ],
+  "by_relationship": [
+    [
+      "Internal",
+      90,
+      "60%"
+    ],
+    [
+      "Customer",
+      30,
+      "20%"
+    ],
+    [
+      "Partner",
+      30,
+      "20%"
+    ]
+  ],
+  "total": 150,
+  "time_note": "No meetings overlap; the scheduled minutes (150) fit within the day's span.",
+  "lead": "Brightwave Renewal Review (10:00 AM). Rule 1: a customer meeting with a renewal on the agenda.",
+  "pron": [
+    [
+      "Brightwave",
+      "Brightwave (company name)"
+    ],
+    [
+      "Northgate",
+      "Northgate (company name)"
+    ]
+  ],
+  "parsing": [
+    "Sample data for the format only; every name, company and meeting is made up.",
+    "Brightwave Renewal Review: the AI Brief is cut off; only complete items used."
+  ]
+}

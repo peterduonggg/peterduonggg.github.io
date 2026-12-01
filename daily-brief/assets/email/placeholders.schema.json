@@ -1,0 +1,265 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Daily Brief email placeholders",
+  "description": "Every {{TOKEN}} in template.html, web_version.html, template.txt and the snippets. Values marked 'html' are already-escaped HTML built only from snippets; every other value is plain text that the filler HTML-escapes. maxLength counts visible characters, before escaping. Times and dates in visible text get zero-width joiners (&zwj;) so no client turns them into links.",
+  "type": "object",
+  "properties": {
+    "SUBJECT": {
+      "type": "string",
+      "format": "text",
+      "example": "Calendar Podcast - Thu, Oct 8",
+      "maxLength": 40,
+      "rule": "'Calendar Podcast - {Ddd}, {Mmm} {d}'. The date makes every subject unique, so Gmail never threads days together. No '[TEST]' prefix, in test or live. Used in the payload's subject and in <title>.",
+      "whenEmpty": "Never empty."
+    },
+    "PREHEADER": {
+      "type": "string",
+      "format": "text",
+      "example": "9 meetings, done by 3:15 PM. Approval needed at Program Budgets, 1:30 PM.",
+      "maxLength": 90,
+      "rule": "The single most important thing about today. Followed in the template by &zwnj;&nbsp; padding so body text never leaks into the preview.",
+      "whenEmpty": "Defaults to '{N} meetings, done by {time}.' or 'No meetings today.'"
+    },
+    "DATE_LONG": {
+      "type": "string",
+      "format": "text+zwj",
+      "example": "Thursday, October&zwj; 8",
+      "maxLength": 28,
+      "rule": "'{Weekday}, {Month} {d}', with a ZWJ between the month and the day.",
+      "whenEmpty": "Never empty."
+    },
+    "MEETING_COUNT": {
+      "type": "string",
+      "format": "integer",
+      "example": "9",
+      "maxLength": 3,
+      "whenEmpty": "'0'."
+    },
+    "DONE_BY": {
+      "type": "string",
+      "format": "time+zwj",
+      "example": "3:&zwj;15 PM",
+      "maxLength": 9,
+      "rule": "End of the last meeting.",
+      "whenEmpty": "'—' (&mdash;) when there are no meetings."
+    },
+    "NONSTOP_BLOCK": {
+      "type": "string",
+      "format": "duration",
+      "example": "2h 15m",
+      "maxLength": 7,
+      "rule": "Length of the longest run of meetings that touch or overlap (back-to-back counts as nonstop). Written '2h 15m', '2h' or '45m'.",
+      "whenEmpty": "'—' when there are no meetings."
+    },
+    "NONSTOP_RANGE": {
+      "type": "string",
+      "format": "time-range+zwj",
+      "example": "11:&zwj;00 AM–1:&zwj;15 PM",
+      "maxLength": 18,
+      "whenEmpty": "Empty string; the line collapses."
+    },
+    "EPISODE_LENGTH": {
+      "type": "string",
+      "format": "text",
+      "example": "4 min 19 sec",
+      "maxLength": 20,
+      "rule": "'{m} min {s} sec'; under a minute '{s} sec'. Shown as 'Your morning brief · 4 min 19 sec'.",
+      "whenEmpty": "'audio unavailable' when duration is 0 (Make sends no email without audio, so this only shows in previews)."
+    },
+    "EPISODE_URL": {
+      "type": "string",
+      "format": "url",
+      "example": "[[AUDIO_LINK]]",
+      "rule": "In the Make pipeline this is the literal [[AUDIO_LINK]]; Make replaces it with the OneDrive sharing link. Elsewhere, an absolute https:// URL.",
+      "whenEmpty": "Defaults to [[AUDIO_LINK]]."
+    },
+    "WEB_VERSION_URL": {
+      "type": "string",
+      "format": "url",
+      "example": "https://briefs.example.com/2026-10-08",
+      "rule": "Absolute https:// URL of the hosted web_version.html. Used only inside snippets/view_in_browser.html.",
+      "whenEmpty": "The whole 'View in browser' row is removed (WEB_LINK_BLOCK = '')."
+    },
+    "WEB_LINK_BLOCK": {
+      "type": "string",
+      "format": "html",
+      "source": "snippets/view_in_browser.html",
+      "whenEmpty": "'' when WEB_VERSION_URL is empty."
+    },
+    "BRAND_BLOCK": {
+      "type": "string",
+      "format": "html",
+      "source": "snippets/brand_logo.html (when LOGO_URL is set) or snippets/brand_wordmark.html",
+      "whenEmpty": "Never empty: falls back to the live-text wordmark."
+    },
+    "LOGO_URL": {
+      "type": "string",
+      "format": "url",
+      "example": "https://cdn.example.com/acme-logo-green-500x80.png",
+      "rule": "Absolute https PNG, transparent background, at least 2x (displayed 150x24). Green logo for light backgrounds.",
+      "whenEmpty": "Wordmark is used instead."
+    },
+    "LOGO_DARK_URL": {
+      "type": "string",
+      "format": "url",
+      "example": "https://cdn.example.com/acme-logo-white-500x80.png",
+      "rule": "White logo, shown only in Apple Mail dark mode.",
+      "whenEmpty": "Falls back to LOGO_URL."
+    },
+    "ALERTS_BLOCK": {
+      "type": "string",
+      "format": "html",
+      "source": "snippets/alerts_section.html wrapping 1-3 alert rows",
+      "rule": "Order: external meetings, then prep needed. Max 3. (Overlaps are shown in the episode card, not here.)",
+      "whenEmpty": "'' — the whole Heads-up section disappears."
+    },
+    "ALERT_ROWS": {
+      "type": "string",
+      "format": "html",
+      "source": "snippets/alert_row_first.html then snippets/alert_row.html",
+      "whenEmpty": "Not used when there are no alerts."
+    },
+    "ALERT_KIND": {
+      "type": "string",
+      "format": "text",
+      "enum": [
+        "External meeting",
+        "Prep needed"
+      ],
+      "example": "Conflict"
+    },
+    "ALERT_TEXT": {
+      "type": "string",
+      "format": "text+zwj",
+      "example": "12:&zwj;45 PM: FPL TD, POC Review.",
+      "maxLength": 90,
+      "rule": "Lead with the time when there is one.",
+      "whenEmpty": "The row is not rendered."
+    },
+    "MEETINGS_BLOCK": {
+      "type": "string",
+      "format": "html",
+      "source": "snippets/meeting_row.html per meeting, plus meetings_more_row.html or meetings_empty_row.html",
+      "rule": "Sorted by start, then end. Up to 12 rows; more than 12 shows 11 + '+N more'.",
+      "whenEmpty": "meetings_empty_row.html ('No meetings on the calendar today.')."
+    },
+    "TIME_RANGE": {
+      "type": "string",
+      "format": "time-range+zwj",
+      "example": "9:&zwj;00–9:&zwj;30 AM",
+      "maxLength": 18,
+      "rule": "One AM/PM when both ends share it ('9:00–9:30 AM'); both when they differ ('11:00 AM–12:00 PM'). En dash, no spaces."
+    },
+    "TITLE": {
+      "type": "string",
+      "format": "text+zwj",
+      "example": "Calendar & PM Sync",
+      "maxLength": 60,
+      "rule": "As in the agenda, with obvious typos fixed. Truncated at a word with '…'."
+    },
+    "TYPE_TAG": {
+      "type": "string",
+      "format": "html",
+      "source": "snippets/tag_internal.html or snippets/tag_external.html",
+      "rule": "External = Customer or Partner relationship (or a non-Acme organizer). Everything else Internal."
+    },
+    "PREP_NOTE": {
+      "type": "string",
+      "format": "text+zwj",
+      "example": "Does the data hit the KPIs needed for full deployment?",
+      "maxLength": 90,
+      "rule": "One line: the one thing to do, decide or ask. From the agenda's outcome, talking points or questions; never invented.",
+      "whenEmpty": "Empty string; the line collapses to zero height."
+    },
+    "MORE_TEXT": {
+      "type": "string",
+      "format": "text",
+      "example": "+3 more meetings in Meeting notes",
+      "maxLength": 40
+    },
+    "NOTES_URL": {
+      "type": "string",
+      "format": "url",
+      "example": "[[LOG_LINK]]",
+      "rule": "Pipeline: the literal [[LOG_LINK]], replaced by Make with the episode log's sharing link.",
+      "whenEmpty": "NOTES_LINK_BLOCK = ''; the footer shows only 'Daily Brief Brief'."
+    },
+    "NOTES_LINK_BLOCK": {
+      "type": "string",
+      "format": "html",
+      "source": "snippets/notes_link.html",
+      "whenEmpty": "''."
+    },
+    "SEND_ID": {
+      "type": "string",
+      "format": "text",
+      "example": "db-20261008-7f3a91c2",
+      "maxLength": 32,
+      "rule": "Unique per send: 'db-{YYYYMMDD}-{8 hex}'. Hidden in the footer so Gmail never collapses the meetings list and footer as repeated content.",
+      "whenEmpty": "Generated automatically."
+    },
+    "ALERTS_TEXT": {
+      "type": "string",
+      "format": "plain-text",
+      "source": "template.txt only",
+      "whenEmpty": "''."
+    },
+    "MEETINGS_TEXT": {
+      "type": "string",
+      "format": "plain-text",
+      "source": "template.txt only"
+    },
+    "NOTES_LINE": {
+      "type": "string",
+      "format": "plain-text",
+      "source": "template.txt only",
+      "whenEmpty": "''."
+    },
+    "WEB_LINE": {
+      "type": "string",
+      "format": "plain-text",
+      "source": "template.txt only",
+      "whenEmpty": "''."
+    },
+    "OVERLAP_BLOCK": {
+      "type": "string",
+      "format": "html",
+      "source": "snippets/overlap_line.html",
+      "rule": "The overlap line under 'Your morning brief' in the episode card.",
+      "whenEmpty": "'' when no meetings overlap; the line disappears."
+    },
+    "OVERLAP_LABEL": {
+      "type": "string",
+      "format": "text",
+      "enum": [
+        "Overlap:",
+        "Overlaps:"
+      ]
+    },
+    "OVERLAP_TEXT": {
+      "type": "string",
+      "format": "text+zwj",
+      "example": "Reporting and Daily Sales Forecast & Proposal Review Meeting (11:&zwj;00)",
+      "maxLength": 160,
+      "rule": "Each overlapping pair as '{A} and {B} ({start of overlap, h:mm})', pairs joined with '; '. Within a pair the earlier meeting comes first; on a tie, the longer one."
+    },
+    "OVERLAP_LINE": {
+      "type": "string",
+      "format": "plain-text",
+      "source": "template.txt only",
+      "whenEmpty": "''."
+    }
+  },
+  "required": [
+    "SUBJECT",
+    "PREHEADER",
+    "DATE_LONG",
+    "MEETING_COUNT",
+    "DONE_BY",
+    "NONSTOP_BLOCK",
+    "EPISODE_LENGTH",
+    "EPISODE_URL",
+    "MEETINGS_BLOCK",
+    "SEND_ID"
+  ]
+}

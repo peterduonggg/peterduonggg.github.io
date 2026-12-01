@@ -1,0 +1,8 @@
+{
+  "name": "calendar-podcast-log",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Builds the Word episode log for the calendar-podcast skill.",
+  "main": "build_log.js",
+  "dependencies": { "docx": "^9.5.0" }
+}

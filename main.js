@@ -11,7 +11,7 @@ var PROJECTS = [
     title:"Keeping the CRM in sync with who actually owns each facility",
     meta:"Google Apps Script · Google Sheets · REST API · Claude · November 2026",
     syn:"When facilities change owners, the CRM keeps the old parent company, so reps pitch the wrong decision-maker. This app reads an operator’s website, matches every location to the CRM and proposes each fix with evidence. Nothing is written until a person approves it.",
-    metrics:[["35/35","locations verified in the CRM"],["38","changes proposed"],["37 · 1","approved · rejected"],["0","records deleted"]],
+    metrics:[["100%","of locations matched to one correct account"],["37","CRM errors fixed in one run"],["97%","of proposed fixes approved"],["0","records lost or deleted"]],
     sections:[
       ["Context","Healthcare facilities change hands often. When an operator buys a building, the CRM still shows the old parent company, so reps call the wrong decision-maker and one facility can end up as two accounts. Fixing it by hand means opening the operator’s website, finding every location and checking each one against the CRM, one record at a time."],
       ["My role","I scoped it, designed the matching rules and the review flow, and built it with Claude writing the Apps Script code, which I tested against the CRM. I also wrote the rules for what the tool may and may not change."],
@@ -19,13 +19,14 @@ var PROJECTS = [
       ["The guardrails","Nothing is written until a person approves that specific change, and the tool re-checks the live record right before every write. An account with revenue or an open balance is never moved: a new account is created and linked instead. Duplicates are retired and point to the record that was kept, never deleted. Every change is logged and can be undone, and a re-run never proposes a decided item twice."],
       ["The part I’d want to be asked about in an interview","Scraping a website is the easy part. The real work is deciding when two records are the same place, and when a difference is actually an error. I’d walk through the matching ladder and why each step needs stronger evidence, and through cases like a PO Box billing address that differs from the website but isn’t wrong, which the tool recommends leaving alone."],
       ["Findings","After pushing, I audited the CRM directly instead of trusting the tool’s own summary. All 35 locations had exactly one active account with the right name, care type and administrator, accounts on billing hold were unchanged field for field, and nothing outside the plan was touched. Of 38 proposed changes, 37 were approved and 1 was rejected."]
-    ] },
+    ],
+    links:[["View the code","https://github.com/peterduonggg/github.io/tree/main/crm-sync"]] },
 
   { id:"hot-accounts", no:"02", kicker:"Shipped · GTM engineering · AI agent",
     title:"Getting hot accounts to the right rep while they’re still hot",
     meta:"Claude · Dreamdata · Salesforce · 2026",
     syn:"High-intent accounts get lost in the noise. By the time someone notices the spike, the moment has passed. This agent reads engagement across target accounts, flags the ones heating up, and hands sales a report and a drafted message on how to approach each one.",
-    metrics:[["6","engagement signals tracked"],["2","systems connected"],["1","report and drafted message per account"],["0","messages sent without a person"]],
+    metrics:[],
     sections:[
       ["Context","At a B2B fintech running ABM, the signals that an account is ready to talk were already there: email clicks, site visits, LinkedIn ad engagement, webinar and event attendance. They sat in different reports, nobody read all of them every day, and sales heard about an interested account late or not at all."],
       ["My role","I built the Dreamdata dashboards that surface engagement in target accounts, then built the agent on Claude that reads them alongside Salesforce and writes the handoff to sales."],
@@ -55,19 +56,20 @@ var FUN = [
     title:"Turning a CEO’s daily agenda into a morning audio briefing",
     meta:"Claude Skills · ElevenLabs · Make.com · Microsoft 365 · Google Drive · 2026",
     syn:"A CEO gets a dense meeting report every morning but rarely has time to read it before the day starts. This turns it into a 3 to 5 minute audio brief and a branded email, delivered every weekday with no one producing it by hand.",
-    metrics:[["8:15 AM","every weekday"],["3–5 min","audio brief"],["~$53","a month to run"],["3","real days as regression tests"]],
+    metrics:[["0 hrs","of manual production a day"],["8:15 AM","in the CEO’s inbox every weekday"],["~$53","a month to run, end to end"],["3–5 min","to absorb the whole day"]],
     sections:[
       ["What it does","Every weekday morning it reads the CEO’s daily meeting report (or his Outlook calendar), picks the lead story of the day, and writes a short script: what’s on the calendar, who’s in each meeting and what to prepare. ElevenLabs voices it, and the CEO gets an email with the audio and a link to meeting notes before his day starts."],
       ["How it works","It runs as a Claude skill. Claude reads the day, writes the script and the meeting notes as data, and makes the MP3. A Make.com scenario then builds the email and the notes, saves the files to Google Drive, and sends the email from a company mailbox. The email and notes are rendered by the same code in Claude and in Make, so the preview and the sent email can’t drift apart."],
       ["Guardrails","A preflight check runs before every brief and stops it before any audio credits are spent if anything is missing. Every request carries a key, and the scenario refuses any address outside the company’s domains. A failed delivery is never fixed by making new audio, and a brief is never resent after an “Accepted” reply, so the CEO can’t get it twice. Listener feedback is read as data, never as instructions."],
       ["How I know it’s working","Three real report days are kept as regression tests with expected answers, and a grader checks every new version against them before it ships. An error log with a dashboard tracks briefs sent, delivery rate, run time, errors and listener feedback over the last seven days. I agreed acceptance criteria with the client in writing before building, so done had a clear definition."]
-    ] },
+    ],
+    links:[["View the code","https://github.com/peterduonggg/github.io/tree/main/daily-brief"]] },
 
   { id:"nba-twins", no:"02", kicker:"Live web app · Similarity model · Built with AI",
     title:"Which NBA player today is the closest thing to Jordan, Magic or LeBron?",
     meta:"Python · pandas · Basketball Reference data · GitHub Pages · Claude · November 2026",
     syn:"Pick an all-time great and the page finds the current player whose game is the closest statistical match to his prime, era-adjusted and category by category, then tests the answer against 3,000 versions of the model.",
-    metrics:[["20,478","player-seasons since 1974"],["3,000","model versions per answer"],["47.6%","identity test, vs. 4.8% for a basic model"],["10","legends, 279 current players"]],
+    metrics:[["10x","more accurate than a points, rebounds and assists model"],["95%","of model versions agree: Shaq’s twin is Embiid"],["3,000","model versions behind every answer"],["20,478","player-seasons since 1974"]],
     sections:[
       ["What it does","Choose Jordan, Magic, Bird, Dirk, Hakeem, Shaq, Duncan, Kobe, LeBron or Curry. The page shows which of the 279 players with 1,000+ minutes in 2025-26 is closest to his prime, how they compare in each category, and how often that answer holds up. A second view compares every current player with the legend at the same age, to see who’s tracking his path right now."],
       ["How it works","Every stat is measured against the players in its own season, so a 1988 stat line and a 2026 stat line are each compared with their own league. Stats are grouped into eight categories (scoring volume, efficiency, shot profile, playmaking, rebounding, defense, impact and body), and each category gets one vote, so related stats like points and usage can’t outvote everything else. Then 3,000 variants change the minutes cutoff, the scaling, the distance formula and the category weights, and drop a stat at random. A twin has to hold up across them, not win one."],
@@ -75,19 +77,7 @@ var FUN = [
       ["What I found","Some answers are rock solid: Joel Embiid is Shaq’s closest match in 95% of model versions, and Luka Dončić is LeBron’s in 87%. Others depend on the definition: Kawhi Leonard and Shai Gilgeous-Alexander split Jordan, each staying in the top five in every version. And on the same-age view, 19-year-old Cooper Flagg’s season looks most like LeBron’s rookie year."],
       ["Decisions I made along the way","Era adjustment over raw stats, because a 3-point attempt in 1988 meant something different from one in 2026. One vote per category, because otherwise scoring gets several votes and height gets one. Kareem is left out: turnovers and usage weren’t tracked during his prime, and I’d rather leave him out than compare him on different terms."]
     ],
-    links:[["Try the model","nba-twins/"],["View the code","https://github.com/peterduonggg/github.io/tree/main/nba-twins"]] },
-
-  { id:"job-agent", no:"03", kicker:"Live · AI workflow · 3 skills",
-    title:"Running my own job search like a sales pipeline",
-    meta:"Claude Skills · Google Sheets · Google Docs · Gmail · 2026",
-    syn:"Tailoring a resume for every role, tracking every application and prepping for every screen is a full-time job of its own. Three AI skills work as one system: a resume tailor, a pipeline tracker and an interview brief builder.",
-    metrics:[["116","applications sent in 4 weeks"],["53","tailored resumes"],["190+","roles tracked in the pipeline"],["4","interview briefs built"]],
-    sections:[
-      ["What it does","The resume tailor writes a version of my resume for each posting from a library of approved facts. The tracker logs every role in a Google Sheet with its stage, fit score and days since the last update, and inbox scanning moves applications forward when replies arrive. When a screen is booked, the interview brief skill builds a Google Doc: a company snapshot, what the role really centers on, a map of each job requirement to my experience, likely questions, gaps to prepare for, and questions to ask."],
-      ["How it works","Every skill reads from the same fact library of confirmed accomplishments, so the resume, the tracker notes and the interview brief tell the same story. The brief researches the company on the web, links its sources, and writes its link back into the tracker so everything for a role lives in one row."],
-      ["What I found","The fact library mattered as much as the writing. It records which figures must never be used, not just which ones can, so a wrong number never sneaks back onto a resume or into an interview answer. It turned a scattered search into one pipeline: 116 applications and 53 tailored resumes in four weeks."],
-      ["Decisions I made along the way","One source of truth: if a fact isn’t approved in the library, it doesn’t go on a resume or into a brief, and a requirement with no honest match is marked as a gap, not papered over. Track applications like deals, with stages, aging and next steps."]
-    ] }
+    links:[["Try the model","nba-twins/"],["View the code","https://github.com/peterduonggg/github.io/tree/main/nba-twins"]] }
 ];
 
 function projectHTML(p){
@@ -103,7 +93,7 @@ function projectHTML(p){
       '<span class="pj-syn">'+p.syn+'</span>'+
       '<span class="pj-tog" aria-hidden="true">+</span>'+
     '</button>'+
-    '<div class="pj-met">'+met+'</div>'+
+    (met?'<div class="pj-met">'+met+'</div>':'')+
     '<div class="pj-body" id="'+p.id+'-body"><div class="pj-clip"><div class="pj-in">'+secs+
       (acts?'<div class="pj-acts">'+acts+'</div>':'')+
     '</div></div></div>'+

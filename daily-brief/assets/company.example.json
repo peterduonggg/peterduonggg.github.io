@@ -1,0 +1,31 @@
+{
+  "company_name": "<unset>",
+  "email_domains": [
+    "example.com"
+  ],
+  "recipient_domains": [],
+  "show_name": "<unset>",
+  "host_name": "<unset>",
+  "report_subjects": [],
+  "default_timezone": "America/New_York",
+  "elevenlabs_voice_id": "<unset>",
+  "elevenlabs_model": "eleven_multilingual_v2",
+  "make_webhook_url": "<unset>",
+  "make_key": "<unset>",
+  "delivery_route": "auto",
+  "make_team_id": "<unset>",
+  "make_main_scenario_id": "<unset>",
+  "make_relay_scenario_id": "<unset>",
+  "make_feedback_url": "https://hook.us2.make.com/<feedback hook>",
+  "make_feedback_scenario_id": null,
+  "logo_url": "",
+  "logo_dark_url": "",
+  "web_version_url_pattern": "",
+  "it_contact": "<unset>",
+  "admin": {
+    "make_drive_account": "<unset>",
+    "make_sender_mailbox": "<unset>",
+    "drive_root_folder": "<unset>",
+    "make_error_log_sheet": "<unset>"
+  }
+}
