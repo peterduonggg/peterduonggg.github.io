@@ -26,14 +26,14 @@ var PROJECTS = [
     title:"Getting hot accounts to the right rep while they’re still hot",
     meta:"Claude · Dreamdata · Salesforce · 2026",
     syn:"High-intent accounts get lost in the noise. By the time someone notices the spike, the moment has passed. This agent reads engagement across target accounts, flags the ones heating up, and hands sales a report and a drafted message on how to approach each one.",
-    metrics:[],
+    metrics:[["10+","meetings booked from flagged accounts"],["300","ABM target accounts watched"],["Days","from engagement spike to sales, where before it was often never"],["3–5 hrs","of manual reporting saved every week"]],
     sections:[
-      ["Context","At a B2B fintech running ABM, the signals that an account is ready to talk were already there: email clicks, site visits, LinkedIn ad engagement, webinar and event attendance. They sat in different reports, nobody read all of them every day, and sales heard about an interested account late or not at all."],
+      ["Context","At a B2B fintech running ABM across 300 target accounts, the signals that an account is ready to talk were already there: email clicks, site visits, LinkedIn ad engagement, webinar and event attendance. They sat in different reports, nobody read all of them every day, and sales heard about an interested account late or not at all."],
       ["My role","I built the Dreamdata dashboards that surface engagement in target accounts, then built the agent on Claude that reads them alongside Salesforce and writes the handoff to sales."],
       ["How it works","The dashboards track every touch that moves a target account toward becoming a lead: emails opened and clicked, website visits, LinkedIn ads engaged with, webinars and events attended. When the agent runs, it reads that activity with each account’s Salesforce record, picks out the accounts heating up, and writes a report plus a drafted message to sales: what made the account hot, who engaged, and how to open the conversation."],
       ["The guardrails","It drafts; people decide. Nothing goes to a prospect, and the message to sales is reviewed before it’s sent. Every flag lists the signals behind it, so a rep can see why an account was called hot before acting on it."],
       ["The part I’d want to be asked about in an interview","Deciding what counts as hot. A single site visit is noise; a cluster of activity from several people at a target account is a signal. I’d want to talk about how I set that line, and why the handoff gives sales context (what happened, who engaged, how to open) instead of just an alert."],
-      ["Findings","It turned engagement data spread across tools into a short, prioritized list with a ready-to-edit message for each account, so sales could reach out while the interest was still fresh. It ran on my work accounts until I left the company."]
+      ["Findings","It watched all 300 target accounts in our ABM program, and accounts it flagged turned into 10+ booked meetings. Before, an account heating up was often never noticed at all; with the agent, sales heard about it within days, with the context to act on it. It also took 3 to 5 hours a week of manual reporting and handoff writing off my plate. It ran on my work accounts until I left the company."]
     ] },
 
   { id:"sequence-builder", no:"03", kicker:"Shipped · AI agent · Demand gen",
